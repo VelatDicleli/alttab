@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labirent Faresi</title>
+<link rel="icon" href="data:,">
+<!-- Tek dosya. Kurulum ve internet gerekmez. Çift tıklayıp tarayıcıda açın. -->
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f3e8;--ink:#2b2118;--rule:#b9b09b;--tik:#b5372c;--duz:#2e7d52;--accent:#e4dcc4;--soluk:#6b6154;--peynir:#d99a24}
+body{margin:0;color:var(--ink);font:17px/1.5 Georgia,serif;background:var(--paper)}
+main{max-width:1280px;margin:auto;padding:18px clamp(14px,3vw,44px) 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px double var(--ink);padding-bottom:10px;flex-wrap:wrap}
+h1{font:normal clamp(40px,7vw,70px)/1 Georgia,serif;letter-spacing:-.05em;margin:18px 0 5px}
+h2,p{margin:5px 0 10px}h2{font-size:1.25rem}h3{font-size:1rem;margin:10px 0 5px}
+.tag,small,button,output,select,input{font:700 .84rem/1.4 "Trebuchet MS",sans-serif}
+.tag{text-transform:uppercase;letter-spacing:.12em;color:var(--tik)}
+.navlar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.navlar a{font:700 .95rem "Trebuchet MS",sans-serif;border:1.5px solid var(--ink);border-radius:999px;padding:8px 17px;text-decoration:none;color:var(--ink)}
+.navlar a:hover{background:var(--accent)}
+.zoom{display:flex;gap:6px;align-items:center}
+.zoom button{border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);padding:8px 14px;cursor:pointer;font:700 .95rem "Trebuchet MS",sans-serif}
+.zoom span{min-width:44px;text-align:center}
+button{border:1px solid var(--ink);border-radius:5px;background:var(--paper);color:inherit;padding:9px 12px;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.ana{background:var(--ink);color:var(--paper)}
+button.ana:hover:not(:disabled){background:#4a3f33}
+button.secili{background:var(--ink);color:var(--paper)}
+section,.kart{border:1px solid var(--rule);background:#fffdf6;margin:16px 0;padding:15px 17px;border-top:4px solid var(--ink)}
+.not{background:#f6ecd7;border-left:4px solid #a5732a;padding:9px 12px}
+.soluk{color:var(--soluk)}.dip{color:#8a8272;font-size:.88rem}.kucuk{font-size:.9rem}
+.oyunDuzen{display:grid;grid-template-columns:minmax(420px,700px) minmax(270px,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.oyunDuzen{grid-template-columns:1fr}}
+canvas#labirent{width:100%;height:auto;border:2px solid var(--ink);background:#fffaf0;display:block}
+canvas#grafik{width:100%;height:auto;border:1px solid var(--rule);background:#fffdf6;display:block}
+.panel{display:flex;flex-direction:column;gap:12px}
+.kart{margin:0;padding:13px 14px}
+.satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dugmeler{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+label{display:flex;flex-direction:column;gap:3px;font:700 .78rem "Trebuchet MS",sans-serif;color:var(--soluk);letter-spacing:.03em}
+input,select{font:600 .92rem "Trebuchet MS",sans-serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;color:var(--ink);padding:7px 8px;max-width:105px}
+select{max-width:100%}
+input[type=range]{padding:0;width:145px;max-width:none}
+.sayilar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+@media(max-width:680px){.sayilar{grid-template-columns:repeat(2,1fr)}}
+.olcu{border:1px solid var(--rule);background:#fffdf6;padding:8px;text-align:center}
+.olcu b{display:block;font:800 1.45rem/1.1 "Trebuchet MS",sans-serif}
+.olcu span{font:700 .72rem "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--soluk)}
+.ilerleme{height:9px;background:var(--accent);border-radius:5px;overflow:hidden;margin:8px 0}
+.ilerleme i{display:block;height:100%;width:0;background:var(--ink);transition:width .12s}
+.mesaj{min-height:1.6em;font-weight:700}
+.mesaj.iyi{color:var(--duz)}.mesaj.kotu{color:var(--tik)}
+.yonler{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,42px);gap:4px;justify-content:center;margin:8px auto}
+.yonler button{padding:0;font-size:1.1rem}
+.yonler .bos{visibility:hidden}
+.renkKutu{display:inline-block;width:13px;height:13px;border:1px solid var(--ink);vertical-align:-2px;margin-right:5px}
+details{margin:8px 0}summary{cursor:pointer;font:700 .9rem "Trebuchet MS",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{border-bottom:1px dashed var(--rule);padding:5px 7px;text-align:left}
+th{font:700 .76rem "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--soluk)}
+textarea{width:100%;min-height:76px;font:16px/1.5 Georgia,serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink)}
+.rozet{display:inline-block;border-radius:999px;padding:2px 9px;font:700 .78rem "Trebuchet MS",sans-serif;background:var(--accent);margin-right:4px}
+@media print{.navlar,.dugmeler,.zoom{display:none}}
+
+
+/* Sade, adım adım arayüz */
+body{background:linear-gradient(#f7f3e8 0%,#f2ead9 100%)}
+main{max-width:1180px}
+h1{font-size:clamp(38px,5vw,58px);margin-bottom:2px}
+.giris{font-size:1.08rem;max-width:720px;margin-bottom:12px}
+.ustAdimlar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.ustAdimlar span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:#fffdf6;border-radius:999px;padding:6px 12px;font:700 .84rem "Trebuchet MS",sans-serif;color:var(--soluk)}
+.ustAdimlar b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.75rem}
+.oyunDuzen{grid-template-columns:minmax(430px,1fr) 330px;gap:18px}
+.oyunKarti{border:1px solid var(--rule);background:#fffdf6;border-radius:12px;padding:12px;box-shadow:0 3px 0 rgba(43,33,24,.08)}
+.canvasUst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:var(--soluk);font:700 .82rem "Trebuchet MS",sans-serif}
+canvas#labirent{border-radius:9px;outline:none}
+canvas#labirent:focus{box-shadow:0 0 0 3px rgba(165,115,42,.35)}
+.sayilar{margin:12px 0 8px}
+.olcu{border-radius:9px;background:#fffaf0}
+.olcu b{font-size:1.25rem}
+.durumCubugu{min-height:1.5em;margin:8px 0 5px;padding:8px 10px;border-left:4px solid var(--vurgu,#a5732a);background:#fffaf0;border-radius:7px;font-weight:700}
+.durumCubugu.iyi{color:var(--duz)}.durumCubugu.kotu{color:var(--tik)}
+.grafikKutu{margin-top:8px;border-top:1px dashed var(--rule);padding-top:8px}
+.grafikKutu summary{font-size:.95rem;margin-bottom:6px}
+.panel{display:block}
+.adimKutusu{display:grid;gap:7px;margin-bottom:12px}
+.adimSec{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1.5px solid var(--rule);background:#fffdf6;border-radius:10px;padding:10px 11px;font-size:.9rem}
+.adimSec .no{display:inline-grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;background:var(--accent);color:var(--ink);font-size:.78rem}
+.adimSec small{display:block;color:var(--soluk);font-weight:600;font-size:.73rem;margin-top:1px}
+.adimSec.secili{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.adimSec.secili small{color:#e9dfca}
+.adimSec.secili .no{background:var(--paper);color:var(--ink)}
+.modPanel{border-radius:12px;border-top-width:1px;box-shadow:0 3px 0 rgba(43,33,24,.07)}
+.modPanel[hidden]{display:none!important}
+.modPanel h2{font-size:1.35rem;margin:1px 0 4px}
+.modPanel .amac{font-size:.94rem;color:var(--soluk);margin-bottom:13px}
+.buyukAna{width:100%;padding:13px 15px;font-size:1rem;border-radius:9px;margin:9px 0 7px}
+.ikiliDugme{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.ikiliDugme button,.dugmeler button{border-radius:8px;padding:9px 10px}
+.yonler{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,48px);gap:6px;margin:12px auto}
+.yonler button{border-radius:9px;font-size:1.25rem;background:#fffaf0}
+.yonler #elleSifirla{font-size:.74rem;padding:4px}
+.ayarGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.ayarGrid label{background:#fffaf0;border:1px solid var(--rule);border-radius:8px;padding:8px}
+.ayarGrid input,.ayarGrid select{width:100%;max-width:none;margin-top:4px}
+details.gelismis{border:1px dashed var(--rule);border-radius:9px;padding:8px 10px;margin:10px 0;background:#fffaf0}
+details.gelismis summary{font-size:.82rem}
+details.gelismis .satir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+details.gelismis label{background:#fffdf6;border:1px solid var(--rule);border-radius:7px;padding:7px}
+details.gelismis input{width:100%;max-width:none;margin-top:3px}
+.ilerleme{height:11px;border-radius:999px;background:#e9dfc8;margin-top:10px}
+.miniNot{font-size:.82rem;color:var(--soluk);margin:7px 0 0}
+.duzenle{width:100%;margin:5px 0;border-radius:9px;text-align:left;padding:10px 12px}
+.duzenle.secili{text-align:left}
+.renkAciklama{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--soluk);margin-top:10px}
+.altDetay{border:1px solid var(--rule);background:#fffdf6;border-radius:11px;margin:14px 0;padding:0;overflow:hidden}
+.altDetay summary{padding:13px 16px;background:#fffaf0;font-size:.96rem}
+.altDetay .icerik{padding:14px 16px;border-top:1px dashed var(--rule)}
+.altDetay table{margin-top:8px}
+textarea{border-radius:8px}
+@media(max-width:980px){.oyunDuzen{grid-template-columns:1fr}.panel{order:-1}.adimKutusu{grid-template-columns:repeat(3,1fr)}.adimSec{min-height:68px}}
+@media(max-width:640px){.adimKutusu{grid-template-columns:1fr}.sayilar{grid-template-columns:repeat(2,1fr)}.ayarGrid{grid-template-columns:1fr}}
+
+
+.secimSatir{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;margin:8px 0 4px;color:var(--ink);font-size:.82rem;letter-spacing:0}
+.secimSatir input{width:auto!important;max-width:none;margin:0;padding:0}
+
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">Ödülle öğrenme atölyesi</span><nav class="navlar"><a href="../index.html">← Atölyeler</a><a href="index.html" class="aktif">Labirent Faresi</a></nav><div class="zoom"><button data-zoom="-1" aria-label="Küçült">−</button><span class="zoomPct">%100</span><button data-zoom="1" aria-label="Büyüt">+</button></div></header>
+<h1>Labirent Faresi</h1>
+<p class="giris">Fareye yolu sen gösterme. <b>Ödülleri seç, eğit ve ne öğrendiğini izle.</b></p>
+
+<div class="oyunDuzen">
+  <div class="oyunKarti">
+    <div class="canvasUst"><span>Labirent alanı</span><span>Ok tuşları da çalışır</span></div>
+    <canvas id="labirent" width="700" height="560" tabindex="0" aria-label="Labirent. Ok tuşlarıyla fareyi hareket ettirebilirsiniz."></canvas>
+    <div class="sayilar" aria-live="polite">
+      <div class="olcu"><b id="oBolum">0</b><span>deneme</span></div>
+      <div class="olcu"><b id="oBasari">%0</b><span>son 20 başarı</span></div>
+      <div class="olcu"><b id="oAdim">—</b><span>en iyi yol</span></div>
+      <div class="olcu"><b id="oKesif">%20</b><span>keşif</span></div>
+    </div>
+    <p id="egitimMesaj" class="durumCubugu" aria-live="polite"></p>
+    <details class="grafikKutu" open>
+      <summary><b>Başarı grafiği</b> — fare öğreniyor mu?</summary>
+      <canvas id="grafik" width="700" height="130" aria-label="Eğitim bölümlerinde başarı grafiği"></canvas>
+      <p class="miniNot">Çizgi yükseliyorsa fare peynire daha sık ulaşıyor demektir.</p>
+    </details>
+  </div>
+
+  <aside class="panel" aria-label="Oyun adımları">
+    <div class="adimKutusu">
+      <button class="adimSec secili" data-adim="oyna"><span class="no">1</span><span>Önce sen dene<small>Fare nasıl hareket ediyor?</small></span></button>
+      <button class="adimSec" data-adim="egit"><span class="no">2</span><span>Fareyi eğit<small>Ödül ve cezayla öğret</small></span></button>
+      <button class="adimSec" data-adim="duzenle"><span class="no">3</span><span>Labirenti değiştir<small>Kendi deneyini kur</small></span></button>
+    </div>
+
+    <div class="kart modPanel" data-panel="oyna">
+      <h2>Önce sen dene</h2>
+      <p class="amac">Fareyi peynire ulaştır. Duvara çarpınca ve tuzağa basınca ne olduğuna dikkat et.</p>
+      <div class="yonler" aria-label="Fareyi elle hareket ettirme düğmeleri">
+        <span class="bos"></span><button data-move="0" aria-label="Yukarı">↑</button><span class="bos"></span>
+        <button data-move="3" aria-label="Sola">←</button><button id="elleSifirla">Başa dön</button><button data-move="1" aria-label="Sağa">→</button>
+        <span class="bos"></span><button data-move="2" aria-label="Aşağı">↓</button><span class="bos"></span>
+      </div>
+      <p id="elMesaj" class="mesaj"></p>
+      <p class="miniNot">İpucu: Labirent alanına tıklayıp ok tuşlarını da kullanabilirsin.</p>
+    </div>
+
+    <div class="kart modPanel" data-panel="egit" hidden>
+      <h2>Fareyi eğit</h2>
+      <p class="amac">Fare önce rastgele dener. İyi sonuçların notunu yükseltir, kötü sonuçlardan kaçınmayı öğrenir.</p>
+      <button id="egit" class="ana buyukAna">Fareyi eğit</button>
+      <div class="ikiliDugme">
+        <button id="oynat" disabled>Öğrendiğini oynat</button>
+        <button id="durdur" disabled>Durdur</button>
+      </div>
+      <label class="secimSatir"><input id="canliIzle" type="checkbox" checked> Örnek denemeleri canlı göster</label>
+      <p class="miniNot">Yeşil çizgi izlenen yol, küçük oklar farenin öğrendiği tercihlerdir.</p>
+      <div class="ilerleme" aria-hidden="true"><i id="egitimBar"></i></div>
+
+      <div class="ayarGrid">
+        <label>Deneme sayısı<input id="bolumHedef" type="number" min="10" max="1000" step="10" value="300"></label>
+        <label>Yeni yol deneme <span id="kesifYazi">%20</span><input id="kesif" type="range" min="0" max="80" value="20"></label>
+      </div>
+      <p class="miniNot">Yeni yol deneme yüksekse fare daha çok rastgele dener; düşükse bildiği yola daha çabuk bağlanır.</p>
+      <button id="bilgiSifirla">Öğrendiklerini sil ve baştan başla</button>
+
+      <details class="gelismis">
+        <summary>Ödül ve ceza ayarlarını aç</summary>
+        <div class="satir">
+          <label>Peynir<input id="rPeynir" type="number" value="10" step="1"></label>
+          <label>Tuzak<input id="rTuzak" type="number" value="-5" step="1"></label>
+          <label>Her adım<input id="rAdim" type="number" value="-0.1" step="0.1"></label>
+          <label>Duvar<input id="rDuvar" type="number" value="-1" step="0.5"></label>
+        </div>
+        <p class="miniNot">Bir deney yaparken tek seferde yalnızca bir değeri değiştir.</p>
+      </details>
+    </div>
+
+    <div class="kart modPanel" data-panel="duzenle" hidden>
+      <h2>Labirenti değiştir</h2>
+      <p class="amac">Kendi deneyini kur. Labirent değişince farenin eski bilgisi silinir ve yeniden eğitilmesi gerekir.</p>
+      <label>Hazır labirent<select id="seviye"><option value="0">Başlangıç</option><option value="1">Tuzaklı yol</option><option value="2">Köşeli labirent</option></select></label>
+      <div style="height:8px"></div>
+      <button class="duzenle secili" data-arac="duvar">Duvar koy</button>
+      <button class="duzenle" data-arac="tuzak">Tuzak koy</button>
+      <button class="duzenle" data-arac="sil">Sil</button>
+      <p class="miniNot">Bir araç seçip labirente tıkla. Fare ve peynir karesi değişmez.</p>
+      <div class="dugmeler"><button id="ornekSifirla">Labirenti ilk hâline döndür</button><button id="okGoster" aria-pressed="true">Yön okları: açık</button></div>
+      <div class="renkAciklama"><span><span class="renkKutu" style="background:#2b2118"></span>duvar</span><span><span class="renkKutu" style="background:#b5372c"></span>tuzak</span><span><span class="renkKutu" style="background:#d99a24"></span>peynir</span></div>
+    </div>
+  </aside>
+</div>
+
+<details class="altDetay">
+  <summary><b>Deney önerileri</b> — değiştir, dene, gözle</summary>
+  <div class="icerik">
+    <p>Bu küçük deneyler, ödüllerin farenin davranışını nasıl değiştirdiğini gösterir. Her deneyden önce <b>Öğrendiklerini sil</b> düğmesine bas.</p>
+    <table>
+      <thead><tr><th>Deney</th><th>Ayar</th><th>İzlenecek soru</th></tr></thead>
+      <tbody>
+        <tr><td>Uzun yol mu, tuzak mı?</td><td>Tuzak cezasını −1, sonra −20 yap</td><td>Fare riskli kısa yolu ne zaman bırakıyor?</td></tr>
+        <tr><td>Boşa gezme</td><td>Her adımı 0, sonra −1 yap</td><td>Adım cezası yoksa fare neden oyalanıyor?</td></tr>
+        <tr><td>Meraklı fare</td><td>Keşfi %5, sonra %60 yap</td><td>Çok keşif öğrenmeyi hızlandırıyor mu, yavaşlatıyor mu?</td></tr>
+        <tr><td>Yanlış ödül</td><td>Peyniri 1, tuzağı +5 yap</td><td>Fare istemediğimiz bir davranışı nasıl “doğru” sanıyor?</td></tr>
+      </tbody>
+    </table>
+    <p class="miniNot" style="margin-top:12px">Gözlem notların:</p>
+    <textarea id="notlar" placeholder="Örn: Tuzak cezası küçükken fare hâlâ kısa yoldan geçti çünkü..."></textarea>
+  </div>
+</details>
+
+<details class="altDetay">
+  <summary><b>Fare aslında ne öğreniyor?</b> — kısa açıklama</summary>
+  <div class="icerik">
+    <p>Fare her kare için dört hareketin “notunu” tutar: yukarı, sağ, aşağı, sol. İyi bir sonuç alırsa o hareketin notu yükselir; kötü sonuç alırsa düşer. Labirentteki küçük oklar, her karede şu anda en iyi görünen hareketi gösterir.</p>
+    <p>Bu yönteme <b>Q-learning</b> denir. Fare başta rastgele dener; zamanla ödüle götüren hareketleri daha sık seçer. Büyük yapay zekâ sistemleri bundan çok daha karmaşıktır, ama “deneyimden öğrenme” fikri burada görülebilir.</p>
+  </div>
+</details>
+<noscript>Bu atölye için JavaScript açık olmalı.</noscript>
+</main>
+
+<script>
+"use strict";
+const COLS=10,ROWS=8,CELL=70;
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const DIR_OK=["↑","→","↓","←"];
+const SEVIYELER=[
+[
+"##########",
+"#S.......#",
+"#..##....#",
+"#..#..T..#",
+"#..#..#..#",
+"#.....#..#",
+"#..T..#.C#",
+"##########"
+],
+[
+"##########",
+"#S....#..#",
+"#.....#T.#",
+"#..T..#..#",
+"####..#..#",
+"#.....#..#",
+"#..T....C#",
+"##########"
+],
+[
+"##########",
+"#S...#...#",
+"#.##.#.#.#",
+"#..#...#.#",
+"##.###.#.#",
+"#....T.#.#",
+"#.####...#",
+"#.......C#"
+]
+];
+const el=id=>document.getElementById(id);
+const canvas=el("labirent"),ctx=canvas.getContext("2d");
+const grafik=el("grafik"),gtx=grafik.getContext("2d");
+let seviyeNo=0,harita=[],duvarlar=new Set(),tuzaklar=new Set(),start={x:1,y:1},peynir={x:8,y:6};
+let fare={x:1,y:1},Q={},episodes=0,sonuclar=[],enIyiYol=null,enIyiAdim=Infinity;
+let egitim=false,egitimDurdur=false,oynatma=null,arac=null,okAcik=true,sonHamle=null,aktifMod="oyna",canliZaman=null;
+
+function anahtar(x,y){return x+","+y}
+function qSatir(x,y){const k=anahtar(x,y);if(!Q[k])Q[k]=[0,0,0,0];return Q[k]}
+function icinde(x,y){return x>=0&&x<COLS&&y>=0&&y<ROWS}
+function duvarMi(x,y){return !icinde(x,y)||duvarlar.has(anahtar(x,y))}
+function tuzakMi(x,y){return tuzaklar.has(anahtar(x,y))}
+function peynirMi(x,y){return x===peynir.x&&y===peynir.y}
+function sayi(id){return Number(el(id).value)||0}
+function kesifOrani(){return sayi("kesif")/100}
+
+function haritaYukle(no){
+ seviyeNo=no;harita=SEVIYELER[no].map(r=>r.split(""));
+ duvarlar.clear();tuzaklar.clear();
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const c=harita[y][x];
+  if(c==="#")duvarlar.add(anahtar(x,y));
+  if(c==="T")tuzaklar.add(anahtar(x,y));
+  if(c==="S")start={x,y};
+  if(c==="C")peynir={x,y};
+ }
+ bilgiSifirla(false);
+ fare={...start};sonHamle=null;ciz();durumYaz("Labirent yüklendi. Önce fareyi kendin deneyebilirsin.","");
+}
+
+function oynatmaDurdur(){if(oynatma){clearInterval(oynatma);oynatma=null}}
+function canliDurdur(){if(canliZaman){clearTimeout(canliZaman);canliZaman=null}}
+function bilgiSifirla(mesaj=true){
+ oynatmaDurdur();canliDurdur();Q={};episodes=0;sonuclar=[];enIyiYol=null;enIyiAdim=Infinity;egitim=false;egitimDurdur=false;
+ el("egit").disabled=false;el("egit").textContent="Fareyi eğit";el("durdur").disabled=true;el("oynat").disabled=true;el("egitimBar").style.width="0%";
+ if(mesaj)durumYaz("Farenin bütün notları silindi. Yeniden başlıyor.","");
+ olcuGuncelle();grafikCiz();
+}
+
+function oduller(){return{peynir:sayi("rPeynir"),tuzak:sayi("rTuzak"),adim:sayi("rAdim"),duvar:sayi("rDuvar")}}
+function hareketSonuc(pos,a){
+ const [dx,dy]=DIRS[a],nx=pos.x+dx,ny=pos.y+dy,r=oduller();
+ if(duvarMi(nx,ny))return{x:pos.x,y:pos.y,odul:r.duvar+r.adim,duvaraCarpti:true,bitti:false};
+ const out={x:nx,y:ny,odul:r.adim,duvaraCarpti:false,bitti:false};
+ if(peynirMi(nx,ny)){out.odul+=r.peynir;out.bitti=true;out.sonuc="peynir"}
+ else if(tuzakMi(nx,ny)){out.odul+=r.tuzak;out.bitti=true;out.sonuc="tuzak"}
+ return out;
+}
+function enIyiHareket(x,y){
+ const q=qSatir(x,y),en=Math.max(...q);
+ const esitler=q.map((v,i)=>[v,i]).filter(x=>Math.abs(x[0]-en)<1e-12).map(x=>x[1]);
+ return esitler[Math.floor(Math.random()*esitler.length)];
+}
+function epsGreedy(x,y,eps){
+ if(Math.random()<eps)return Math.floor(Math.random()*4);
+ return enIyiHareket(x,y);
+}
+function bolumOyna(egitimMi){
+ let pos={...start},yol=[{...pos}],toplam=0,adim=0,sonuc="sure";
+ const maxAdim=180;
+ while(adim<maxAdim){
+  const a=epsGreedy(pos.x,pos.y,egitimMi?Math.max(.02,kesifOrani()*Math.pow(.995,episodes)):0);
+  const s=hareketSonuc(pos,a);
+  if(egitimMi){
+   const q=qSatir(pos.x,pos.y),alfa=.35,gamma=.92;
+   const gelecek=qSatir(s.x,s.y).reduce((m,v)=>Math.max(m,v),-Infinity);
+   q[a]+=alfa*(s.odul+gamma*(s.bitti?0:gelecek)-q[a]);
+  }
+  pos={x:s.x,y:s.y};toplam+=s.odul;adim++;yol.push({...pos});
+  if(s.bitti){sonuc=s.sonuc;break}
+ }
+ return{sonuc,adim,toplam,yol};
+}
+function bolumuKaydet(b){
+ episodes++;
+ sonuclar.push(b.sonuc==="peynir"?1:0);
+ if(b.sonuc==="peynir"&&b.adim<enIyiAdim){enIyiAdim=b.adim;enIyiYol=b.yol}
+}
+function egitimBaslat(){
+ if(egitim)return;
+ bilgiSifirla(false);egitim=true;egitimDurdur=false;
+ el("egit").disabled=true;el("egit").textContent="Eğitiliyor...";el("durdur").disabled=false;el("oynat").disabled=true;
+ const girilenSayi=Number(el("bolumHedef").value);
+ const hedef=Math.min(1000,Math.max(10,Math.round(Number.isFinite(girilenSayi)?girilenSayi:300)));
+ el("bolumHedef").value=hedef;
+ const canli=el("canliIzle").checked;
+ const sessizGrup=Math.max(10,Math.floor(hedef/12)-1);
+ durumYaz(canli?"İlk deneme canlı gösteriliyor: fare henüz hiçbir şey bilmiyor.":"Fare hızlı eğitiliyor; denemeler arka planda sayılıyor.","");
+ function ilerlemeyiGuncelle(){
+  olcuGuncelle();grafikCiz();
+  el("egitimBar").style.width=Math.round(episodes/hedef*100)+"%";
+ }
+ function durduruldu(){
+  egitim=false;canliDurdur();
+  el("egit").disabled=false;el("egit").textContent="Baştan eğit";el("durdur").disabled=true;
+  durumYaz("Eğitim durduruldu. Fare öğrendiklerini koruyor; baştan eğitirsen sıfırdan başlar.","kotu");
+ }
+ function bitir(){
+  egitim=false;canliDurdur();
+  el("egit").disabled=false;el("egit").textContent="Yeniden eğit";el("durdur").disabled=true;el("oynat").disabled=false;
+  const oran=son20();
+  if(oran>=70)durumYaz("Fare peynire güvenle ulaşıyor. Şimdi öğrendiği yolu oynat.","iyi");
+  else if(oran>0)durumYaz("Fare bazen başarıyor ama hâlâ kararsız. Ayarları değiştirip yeniden deneyin.","");
+  else durumYaz("Fare peynire ulaşamadı. Ödüller mi labirent mi buna yol açıyor?","kotu");
+ }
+ function ornegiGoster(yol,devam){
+  const atlama=Math.max(1,Math.ceil(yol.length/60));
+  let i=0;
+  function adim(){
+   if(!egitim)return;
+   if(egitimDurdur){durduruldu();return}
+   fare={...yol[i]};
+   ciz(yol.slice(0,i+1));
+   if(i>=yol.length-1){devam();return}
+   i=Math.min(yol.length-1,i+atlama);
+   canliZaman=setTimeout(adim,45);
+  }
+  adim();
+ }
+ function sessizleriCalistir(adet){
+  for(let i=0;i<adet&&episodes<hedef;i++)bolumuKaydet(bolumOyna(true));
+  ilerlemeyiGuncelle();
+ }
+ function paket(){
+  if(egitimDurdur){durduruldu();return}
+  if(!canli){
+   sessizleriCalistir(80);
+   if(episodes>=hedef){ciz();bitir();return}
+   ciz();
+   canliZaman=setTimeout(paket,18);
+   return;
+  }
+  const ornek=bolumOyna(true);
+  bolumuKaydet(ornek);
+  ilerlemeyiGuncelle();
+  durumYaz("Canlı örnek: "+episodes+". deneme izleniyor.","");
+  ornegiGoster(ornek.yol,()=>{
+   if(!egitim)return;
+   if(egitimDurdur){durduruldu();return}
+   if(episodes>=hedef){ciz();bitir();return}
+   sessizleriCalistir(sessizGrup);
+   if(episodes>=hedef){ciz();bitir();return}
+   ciz();
+   durumYaz("Fare arka planda birçok deneme yaptı. Bir sonraki canlı örnek geliyor.","");
+   canliZaman=setTimeout(paket,160);
+  });
+ }
+ paket();
+}
+function son20(){
+ const son=sonuclar.slice(-20);
+ return son.length?Math.round(son.reduce((a,b)=>a+b,0)/son.length*100):0;
+}
+function olcuGuncelle(){
+ el("oBolum").textContent=episodes;
+ el("oBasari").textContent="%"+son20();
+ el("oAdim").textContent=enIyiAdim<Infinity?enIyiAdim+" adım":"—";
+ el("oKesif").textContent="%"+el("kesif").value;
+}
+function durumYaz(tur,renk){
+ el("egitimMesaj").textContent=tur;
+ el("egitimMesaj").className="durumCubugu "+renk;
+}
+function elleHareket(a){
+ if(egitim||oynatma||aktifMod!=="oyna")return;
+ const s=hareketSonuc(fare,a);
+ fare={x:s.x,y:s.y};sonHamle={hareket:a,sonuc:s};
+ let m="";
+ if(s.duvaraCarpti)m="Duvar: fare yerinde kaldı ve ceza aldı.";
+ if(s.sonuc==="tuzak"){m="Tuzak! Fare başa döndü.";fare={...start}}
+ if(s.sonuc==="peynir"){m="Peynir bulundu. Şimdi aynı işi yapay zekâya öğret.";fare={...start}}
+ el("elMesaj").textContent=m;
+ el("elMesaj").className="mesaj "+(s.sonuc==="peynir"?"iyi":s.sonuc==="tuzak"?"kotu":"");
+ ciz();
+}
+function oynat(){
+ if(oynatma)return;
+ let pos={...start},yol=[{...pos}];
+ for(let i=0;i<120;i++){
+  const a=enIyiHareket(pos.x,pos.y),s=hareketSonuc(pos,a);
+  pos={x:s.x,y:s.y};yol.push({...pos});
+  if(s.bitti)break;
+  if(s.duvaraCarpti&&i>2)break;
+ }
+ let i=0;fare={...start};
+ durumYaz("Fare artık rastgele denemiyor; her karede en yüksek notlu hareketi seçiyor.","");
+ oynatma=setInterval(()=>{
+  i++;
+  if(i>=yol.length){clearInterval(oynatma);oynatma=null;sonOynatmaDegerlendir(yol);return}
+  fare={...yol[i]};ciz(yol.slice(0,i+1));
+ },180);
+ ciz(yol.slice(0,1));
+}
+function sonOynatmaDegerlendir(yol){
+ const son=yol[yol.length-1];
+ if(peynirMi(son.x,son.y))durumYaz("Peynire ulaştı. Labirenti değiştirip aynı bilgiyle ne olacağını deneyin.","iyi");
+ else if(tuzakMi(son.x,son.y))durumYaz("Fare tuzağa gitti. Bu, ödül ayarlarının istenmeyen davranış öğretebildiğini gösterir.","kotu");
+ else durumYaz("Fare hedefe ulaşamadan durdu. Daha fazla eğitim veya daha yüksek keşif gerekebilir.","kotu");
+}
+
+function ciz(yol){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#fffaf0";ctx.fillRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const px=x*CELL,py=y*CELL,k=anahtar(x,y);
+  if(duvarlar.has(k)){ctx.fillStyle="#2b2118";ctx.fillRect(px,py,CELL,CELL)}
+  else{
+   ctx.fillStyle=(x+y)%2?"#fffaf0":"#f7f0df";ctx.fillRect(px,py,CELL,CELL);
+   const q=qSatir(x,y),maks=Math.max(...q.map(Math.abs));
+   if(maks>.01){
+    const v=Math.max(...q);
+    ctx.fillStyle=v>0?`rgba(46,125,82,${Math.min(.24,maks/18)})`:`rgba(183,55,44,${Math.min(.22,maks/18)})`;
+    ctx.fillRect(px+2,py+2,CELL-4,CELL-4);
+   }
+  }
+  ctx.strokeStyle="#ddd1b8";ctx.lineWidth=1;ctx.strokeRect(px,py,CELL,CELL);
+ }
+ if(yol){
+  ctx.strokeStyle="rgba(46,125,82,.65)";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+  yol.forEach((p,i)=>{const cx=p.x*CELL+CELL/2,cy=p.y*CELL+CELL/2;if(i)ctx.lineTo(cx,cy);else ctx.moveTo(cx,cy)});
+  ctx.stroke();
+ }
+ for(const k of tuzaklar){const[x,y]=k.split(",").map(Number);tuzakCiz(x,y)}
+ peynirCiz(peynir.x,peynir.y);
+ if(okAcik)oklariCiz();
+ fareCiz(fare.x,fare.y);
+ if(sonHamle&&sonHamle.sonuc.duvaraCarpti){
+  const a=sonHamle.hareket,[dx,dy]=DIRS[a];
+  const cx=(fare.x+.5+dx*.38)*CELL,cy=(fare.y+.5+dy*.38)*CELL;
+  ctx.strokeStyle="#b5372c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-9,cy-9);ctx.lineTo(cx+9,cy+9);ctx.moveTo(cx+9,cy-9);ctx.lineTo(cx-9,cy+9);ctx.stroke();
+ }
+}
+function fareCiz(x,y){
+ const cx=x*CELL+CELL/2,cy=y*CELL+CELL/2;
+ ctx.fillStyle="#9d9286";ctx.strokeStyle="#2b2118";ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(cx-12,cy-15,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.arc(cx+12,cy-15,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle="#b7aa9b";ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle="#2b2118";ctx.beginPath();ctx.arc(cx-7,cy-5,2.5,0,Math.PI*2);ctx.arc(cx+7,cy-5,2.5,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#6b6154";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-6,cy+7);ctx.quadraticCurveTo(cx,cy+11,cx+6,cy+7);ctx.stroke();
+}
+function peynirCiz(x,y){
+ const px=x*CELL,py=y*CELL;
+ ctx.fillStyle="#d99a24";ctx.strokeStyle="#7c5311";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(px+15,py+48);ctx.lineTo(px+55,py+48);ctx.lineTo(px+43,py+15);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#f6d98a";[[31,39,4],[40,44,3],[42,29,4]].forEach(c=>{ctx.beginPath();ctx.arc(px+c[0],py+c[1],c[2],0,Math.PI*2);ctx.fill()});
+}
+function tuzakCiz(x,y){
+ const cx=x*CELL+CELL/2,cy=y*CELL+CELL/2;
+ ctx.strokeStyle="#b5372c";ctx.lineWidth=7;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(cx-16,cy-16);ctx.lineTo(cx+16,cy+16);ctx.moveTo(cx+16,cy-16);ctx.lineTo(cx-16,cy+16);ctx.stroke();
+ ctx.strokeStyle="#7d261f";ctx.lineWidth=2;ctx.strokeRect(cx-20,cy-20,40,40);
+}
+function oklariCiz(){
+ ctx.fillStyle="rgba(43,33,24,.62)";
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  if(duvarlar.has(anahtar(x,y))||peynirMi(x,y))continue;
+  const q=qSatir(x,y),maks=Math.max(...q.map(Math.abs));
+  if(maks<.01)continue;
+  const a=enIyiHareket(x,y),cx=x*CELL+CELL/2,cy=y*CELL+CELL/2,[dx,dy]=DIRS[a];
+  ctx.save();ctx.translate(cx+dx*10,cy+dy*10);ctx.rotate(Math.atan2(dy,dx));
+  ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-5,-7);ctx.lineTo(-1,0);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();ctx.restore();
+ }
+}
+function grafikCiz(){
+ gtx.clearRect(0,0,grafik.width,grafik.height);
+ gtx.fillStyle="#fffdf6";gtx.fillRect(0,0,grafik.width,grafik.height);
+ gtx.strokeStyle="#b9b09b";gtx.lineWidth=1;
+ for(let i=1;i<4;i++){const y=grafik.height*i/4;gtx.beginPath();gtx.moveTo(0,y);gtx.lineTo(grafik.width,y);gtx.stroke()}
+ const n=sonuclar.length;
+ if(!n){gtx.fillStyle="#8a8272";gtx.font="14px Trebuchet MS";gtx.fillText("Henüz eğitim yok.",12,26);return}
+ const basari=x=>sonuclar[x]?1:0,genis=grafik.width-24,yuk=grafik.height-28;
+ gtx.strokeStyle="#2e7d52";gtx.lineWidth=3;gtx.beginPath();
+ let hareketli=[];
+ for(let i=0;i<n;i++){
+  hareketli.push(basari(i));if(hareketli.length>10)hareketli.shift();
+  const ort=hareketli.reduce((a,b)=>a+b,0)/hareketli.length;
+  const x=12+(n===1?0:i/(n-1)*genis),y=grafik.height-14-ort*yuk;
+  if(i)gtx.lineTo(x,y);else gtx.moveTo(x,y);
+ }
+ gtx.stroke();
+ gtx.fillStyle="#6b6154";gtx.font="12px Trebuchet MS";gtx.fillText("alt: sık başarısızlık",12,grafik.height-4);
+ const metin="üst: sık başarı";gtx.fillText(metin,grafik.width-gtx.measureText(metin).width-10,14);
+}
+
+function tiklama(evt){
+ if(!arac)return;
+ const r=canvas.getBoundingClientRect();
+ const x=Math.floor((evt.clientX-r.left)/r.width*COLS),y=Math.floor((evt.clientY-r.top)/r.height*ROWS);
+ if(!icinde(x,y))return;
+ if((x===start.x&&y===start.y)||peynirMi(x,y))return;
+ const k=anahtar(x,y);
+ if(arac==="duvar"){tuzaklar.delete(k);duvarlar.add(k)}
+ if(arac==="tuzak"){duvarlar.delete(k);tuzaklar.add(k)}
+ if(arac==="sil"){duvarlar.delete(k);tuzaklar.delete(k)}
+ if(duvarMi(start.x,start.y)||duvarMi(peynir.x,peynir.y))return;
+ bilgiSifirla(false);fare={...start};
+ durumYaz("Labirent değişti; farenin eski notları artık geçerli olmayabilir. Yeniden eğit.","");
+ ciz();
+}
+function buyutme(){
+ let z=Number(document.body.dataset.zoom||100);
+ document.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{
+  z=Math.min(180,Math.max(70,z+Number(b.dataset.zoom)*10));document.body.dataset.zoom=z;document.body.style.fontSize=17*z/100+"px";
+  document.querySelector(".zoomPct").textContent="%"+z;
+ });
+}
+function modDegistir(yeni){
+ aktifMod=yeni;
+ document.querySelectorAll(".adimSec").forEach(b=>{
+  const secili=b.dataset.adim===yeni;
+  b.classList.toggle("secili",secili);
+  b.setAttribute("aria-pressed",secili);
+ });
+ document.querySelectorAll(".modPanel").forEach(p=>{p.hidden=p.dataset.panel!==yeni});
+ if(yeni==="duzenle"){
+  const seciliArac=document.querySelector(".duzenle.secili");
+  arac=seciliArac?seciliArac.dataset.arac:"duvar";
+  canvas.style.cursor="crosshair";
+ }else{
+  arac=null;
+  canvas.style.cursor="default";
+ }
+ canvas.focus();
+}
+
+el("egit").onclick=egitimBaslat;
+el("durdur").onclick=()=>{egitimDurdur=true};
+el("oynat").onclick=oynat;
+el("bilgiSifirla").onclick=()=>{fare={...start};bilgiSifirla(true);ciz()};
+el("elleSifirla").onclick=()=>{fare={...start};sonHamle=null;el("elMesaj").textContent="";ciz()};
+el("ornekSifirla").onclick=()=>haritaYukle(seviyeNo);
+el("seviye").onchange=e=>haritaYukle(Number(e.target.value));
+el("kesif").oninput=()=>{el("kesifYazi").textContent="%"+el("kesif").value;olcuGuncelle()};
+el("okGoster").onclick=()=>{okAcik=!okAcik;el("okGoster").textContent="Yön okları: "+(okAcik?"açık":"kapalı");el("okGoster").setAttribute("aria-pressed",okAcik);ciz()};
+document.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>elleHareket(Number(b.dataset.move)));
+document.querySelectorAll(".adimSec").forEach(b=>b.onclick=()=>modDegistir(b.dataset.adim));
+document.querySelectorAll(".duzenle").forEach(b=>b.onclick=()=>{arac=b.dataset.arac;canvas.style.cursor="crosshair";document.querySelectorAll(".duzenle").forEach(x=>x.classList.toggle("secili",x===b));canvas.focus()});
+canvas.addEventListener("click",tiklama);
+canvas.addEventListener("keydown",e=>{
+ const map={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3};
+ if(e.key in map){e.preventDefault();elleHareket(map[e.key])}
+});
+["rPeynir","rTuzak","rAdim","rDuvar"].forEach(id=>el(id).onchange=()=>durumYaz("Ödül ayarları değişti. Karşılaştırma için öğrendiklerini silip yeniden eğit.",""));
+buyutme();
+haritaYukle(0);
+canvas.focus();
+</script>
+</body>
+</html>
