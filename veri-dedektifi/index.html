@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Veri Dedektifi</title>
 <!-- Tek dosya. Kurulum ve internet gerekmez. Çift tıklayıp tarayıcıda açın. -->
 <style id="kantinStili">
@@ -82,6 +83,42 @@
 @media(max-width:650px){.bench{grid-template-columns:1fr 1fr;gap:8px}.bench article:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}.bench article:first-child canvas{grid-column:2;grid-row:1/4}.bench article:first-child h2{grid-column:1}.bench article:first-child .controls{grid-column:1}.bench article{padding:8px}h2{font-size:1rem}.samples canvas{width:46px}}
 #cizgimi-devral{max-width:1560px}.bench.large{grid-template-columns:repeat(2,minmax(0,1fr))}.bench.large article:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.bench.large article:first-child canvas{grid-column:2;grid-row:1/4}.bench.large article:first-child .controls{grid-column:1}
 @media(max-width:650px){.bench.large{grid-template-columns:1fr}.bench.large article:first-child{display:block}}
+</style>
+
+<style id="mobilGecisStili">
+@keyframes sayfaGiris{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+button,.kart,.dosya,.secenekler button,article,details{transition:background .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease,opacity .16s ease}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 2px 0 rgba(43,33,24,.1)}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.kart,#cizgimi-devral article{animation:sayfaGiris .25s ease-out both}
+.dosya{transition:transform .16s ease,outline-color .16s ease,background .16s ease}
+.dosya:hover{transform:translateY(-2px)}
+#cizgimi-devral{animation:sayfaGiris .22s ease-out}
+@media(max-width:650px){
+ [data-zoom],.zoomPct{display:none!important}
+ .serit{padding:8px 10px;gap:8px}
+ .serit h1{font-size:32px;flex-basis:100%;letter-spacing:-.03em}
+ .serit .navlar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+ .serit .navlar::-webkit-scrollbar{display:none}
+ .serit .navlar a,.serit .navlar button{white-space:nowrap;padding:7px 12px;font-size:.8rem}
+ #sifirla{padding:8px 10px;font-size:.78rem}
+ .sayfa{padding:10px 10px 32px}
+ .kart{padding:11px;margin-bottom:11px}
+ .duzen{gap:10px}
+ .secenekler button{min-width:82px}
+ .ayrinti{grid-template-columns:1fr}
+ .buyuk-sahne{max-width:100%}
+ #zarf select{width:100%;font-size:16px}
+ #cizgimi-devral{padding:12px 10px 34px}
+ #cizgimi-devral header{align-items:flex-start;gap:8px}
+ #cizgimi-devral h1{font-size:clamp(34px,12vw,46px)}
+ #cizgimi-devral .navlar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+ #cizgimi-devral .navlar::-webkit-scrollbar{display:none}
+ #cizgimi-devral .navlar a,#cizgimi-devral .navlar button{white-space:nowrap;padding:7px 12px;font-size:.8rem}
+ #cizgimi-devral .controls button{padding:8px 10px;font-size:.78rem}
+ #cizgimi-devral details{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 
 </head>
