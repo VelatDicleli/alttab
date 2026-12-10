@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duygu Dedektifi</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f3e8;--ink:#2b2118;--rule:#b9b09b;--tik:#b5372c;--duz:#2e7d52;--accent:#e4dcc4}
+body{margin:0;color:var(--ink);font:17px/1.5 Georgia,serif;background:var(--paper)}
+main{max-width:1060px;margin:auto;padding:18px clamp(14px,4vw,54px) 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px double var(--ink);padding-bottom:10px;flex-wrap:wrap}
+h1{font:normal clamp(40px,7vw,74px)/1 Georgia,serif;letter-spacing:-.05em;margin:20px 0 5px}
+h2,p{margin:5px 0 12px}h2{font-size:1.3rem}
+.tag,small,button,output,.chip,.baro,.krow span{font:700 .84rem/1.4 "Trebuchet MS",sans-serif}
+.tag{text-transform:uppercase;letter-spacing:.12em;color:var(--tik)}
+.navlar{display:flex;gap:6px}
+.navlar a{font:700 .84rem "Trebuchet MS",sans-serif;border:1px solid var(--ink);border-radius:999px;padding:5px 14px;text-decoration:none;color:var(--ink)}
+.navlar a.aktif{background:var(--ink);color:var(--paper)}
+.zoom{display:flex;gap:6px;align-items:center}
+.zoom button{border:1px solid var(--ink);border-radius:999px;background:var(--paper);padding:5px 12px;cursor:pointer}
+.zoom span{min-width:44px;text-align:center}
+button{border:1px solid var(--ink);border-radius:5px;background:var(--paper);color:inherit;padding:9px 12px;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.ana{background:var(--ink);color:var(--paper)}
+button.ana:hover{background:#4a3f33}
+section{border:1px solid var(--rule);background:#fffdf6;margin:18px 0;padding:16px 18px;border-top:4px solid var(--ink)}
+section.kilitli{opacity:.55;pointer-events:none}
+.secUst{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.secUst h2{margin:0}
+.ustBtns{display:flex;gap:6px;flex-wrap:wrap}
+.haber{display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--rule);padding:7px 4px}
+.haber .metin{flex:1}
+.haber.secili{background:#fdf6e3}
+.chip{display:inline-block;min-width:56px;text-align:center;padding:3px 8px;border-radius:3px;color:#fff;letter-spacing:.06em}
+.chip.duz{background:var(--duz)}.chip.tik{background:var(--tik)}
+.ekleBtn{min-width:96px}
+.haber.secili .ekleBtn{background:var(--ink);color:var(--paper)}
+#arsivDurum{color:#6b6154;margin:8px 0}
+.karisikYazi{color:var(--tik);font-weight:700}
+.kelimeDuzen{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.kelimeDuzen{grid-template-columns:1fr}}
+.kelimeKart{border:1px solid var(--rule);padding:10px;background:#fffdf6}
+.kelimeKart h3{margin:0 0 8px;font-size:.95rem;letter-spacing:.08em;text-transform:uppercase}
+.krow{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:.95rem}
+.krow b{width:118px;font-weight:400}
+.krow .kbar{height:11px;border-radius:2px;min-width:3px}
+.krow .kbar.tik{background:var(--tik)}.krow .kbar.duz{background:var(--duz)}
+.krow span{color:#6b6154;font-size:.8rem;margin-left:auto}
+#sinavKart{border:1px solid var(--ink);background:#fdfaf1;padding:16px;margin-top:8px}
+#sinavBaslik{font-size:1.35rem;font-weight:700;margin:4px 0 12px;min-height:2em}
+.kelimeSira{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;min-height:34px}
+.kelime{padding:3px 9px;border-radius:999px;border:1px solid var(--rule);background:#fff;font:600 .85rem "Trebuchet MS",sans-serif;opacity:.25;transition:opacity .2s}
+.kelime.geldi{opacity:1}
+.kelime.kt{background:#f7dfd9;border-color:var(--tik);color:var(--tik)}
+.kelime.kd{background:#dff0e5;border-color:var(--duz);color:var(--duz)}
+.kelime.ky{background:#efece2;color:#8a8272}
+.terazi{margin:14px 0 6px}
+.baro{position:relative;height:30px;background:linear-gradient(90deg,#dff0e5 0%,#efece2 50%,#f7dfd9 100%);border:1px solid var(--rule);border-radius:6px}
+.igne{position:absolute;top:-5px;left:50%;width:5px;height:38px;background:var(--ink);border-radius:3px;transition:left .45s ease;transform:translateX(-2px)}
+.orta{position:absolute;top:-4px;left:50%;width:1px;height:36px;background:#8a8272}
+.baroEtik{display:flex;justify-content:space-between;margin-top:3px}
+#kararYazi{min-height:1.8em;font-size:1.05rem}
+#kararYazi b.tik{color:var(--tik)}#kararYazi b.duz{color:var(--duz)}#kararYazi b.kararsiz{color:#6b6154}
+#sinavNot{border-left:3px solid var(--tik);padding-left:10px;color:#5c5546;margin-top:8px;min-height:1.4em;font-size:.95rem}
+.sinavBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#sonucKutu{border:1px solid var(--ink);background:#fdf6e3;padding:14px 16px;margin-top:12px}
+.dip{color:#8a8272;font-size:.85rem}
+details{margin:10px 0}summary{cursor:pointer;font:700 .9rem "Trebuchet MS",sans-serif}
+table.defter{width:100%;border-collapse:collapse;font-size:.92rem}
+.defter th,.defter td{border-bottom:1px dashed var(--rule);padding:5px 8px;text-align:left}
+.defter th{font:700 .78rem "Trebuchet MS",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b6154}
+textarea{width:100%;min-height:70px;font:16px/1.5 Georgia,serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink)}
+#egitAnim{border:1px solid var(--ink);background:#fdfaf1;padding:12px 14px;margin:12px 0}
+#eaDurum{font:700 .9rem "Trebuchet MS",sans-serif;margin-bottom:8px;min-height:1.4em}
+#eaMetin{min-height:44px;padding:6px;border:1px dashed var(--rule);background:#fffdf6;margin-bottom:10px}
+.wcip{display:inline-block;padding:1px 7px;margin:2px;border-radius:9px;font:600 .78rem "Trebuchet MS",sans-serif}
+.wcip.d{background:#dff0e5;color:var(--duz);border:1px solid #9ec7ae}
+.wcip.t{background:#f7dfd9;color:var(--tik);border:1px solid #db9a90}
+.kavanozlar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.kavanoz{border:1px solid var(--rule);padding:8px;background:#fffdf6}
+.kavanoz b{font:700 .8rem "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.kavanoz i{font:600 .72rem "Trebuchet MS",sans-serif;font-style:normal;opacity:.6;display:block;margin-bottom:4px}
+.kavanoz.tik b{color:var(--tik)}.kavanoz.duz b{color:var(--duz)}
+.kavanoz div{height:88px;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start}
+.eabar{height:7px;background:var(--accent);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.eabar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.haber.okunuyor{background:#fdf6e3;outline:1px solid var(--ink)}
+.haber.okundu .metin{opacity:.5}
+.kendiEkle{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.kendiEkle input{flex:1;min-width:200px;font:16px/1.4 Georgia,serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink)}
+@media(max-width:560px){.kavanozlar{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">Yorum masası</span><nav class="navlar"><a href="../index.html">← Atölyeler</a><a href="index.html">Sahte Haber Avcısı</a><a href="duygu.html" class="aktif">Duygu Dedektifi</a></nav><div class="zoom"><button data-zoom="-1" aria-label="Küçült">−</button><span class="zoomPct">%100</span><button data-zoom="1" aria-label="Büyüt">+</button></div></header>
+<h1>Duygu Dedektifi.</h1>
+<p>Bu bir deney masası: okulun yorum dedektifini sen eğitiyorsun, sonra aynı sınavla sınıyorsun. Dedektif yazanın <b>gerçekten ne hissettiğini bilmez</b> — yalnızca <b>dilin olumlu mu olumsuz mu koktuğunu</b> ölçer. Ona ne öğretirsen öyle düşünür.</p>
+
+<section id="perde1">
+  <div class="secUst"><h2>1. Arşiv masası — dedektifi eğit</h2>
+    <div class="ustBtns"><button data-hazir="dengeli">Dengeli</button><button data-hazir="tik">Olumsuz ağırlıklı</button><button data-hazir="duz">Olumlu ağırlıklı</button><button data-hazir="hepsi">Hepsi</button><button data-hazir="bos">Temizle</button></div></div>
+  <p class="dip">Yorumların gerçek duygusu yanında yazıyor. Arşive hangilerini koyacağını sen seç — dedektif yalnızca onları görerek öğrenecek.</p>
+  <div id="arsiv"></div>
+  <p id="arsivDurum"></p>
+  <div class="ustBtns"><button id="egitBtn" class="ana" disabled>Dedektifi eğit →</button><label style="font:600 .85rem 'Trebuchet MS',sans-serif"><input type="checkbox" id="karistir"> Deney: etiketleri karıştır (dedektif ters etiketle öğrenir)</label></div>
+<div class="kendiEkle">
+  <input id="yeniMetin" maxlength="140" placeholder="Kendi yorumunu yaz — sınıfını sen etiketle…">
+  <button id="yeniDuz" type="button">+ Olumlu olarak ekle</button>
+  <button id="yeniTik" type="button">+ Olumsuz olarak ekle</button>
+ </div>
+<div id="egitAnim" hidden>
+ <div id="eaDurum"></div>
+ <div id="eaMetin"></div>
+ <div class="kavanozlar">
+  <div class="kavanoz duz"><b>OLUMLU kavanozu</b><i id="dSay">0 kelime</i><div id="dJar"></div></div>
+  <div class="kavanoz tik"><b>OLUMSUZ kavanozu</b><i id="tSay">0 kelime</i><div id="tJar"></div></div>
+ </div>
+ <div class="eabar"><i id="eaBar"></i></div>
+ <button id="eaHiz" type="button">Hızlı bitir</button>
+</div>
+</section>
+
+<section id="perde2" class="kilitli">
+  <h2>2. Kelime masası — dedektif ne öğrendi?</h2>
+  <p id="modelDurum"></p>
+  <p class="dip">Modelin bütün bilgisi bu: her kelime hangi sınıfta kaç kez geçmiş. Cümleyi, sırayı, anlamı bilmiyor — sadece kelime sayıyor.</p>
+  <div class="kelimeDuzen">
+    <div class="kelimeKart"><h3 style="color:var(--tik)">Olumsuza işaret edenler</h3><div id="tikKelimeler"></div></div>
+    <div class="kelimeKart"><h3 style="color:var(--duz)">Olumluya işaret edenler</h3><div id="duzKelimeler"></div></div>
+  </div>
+</section>
+
+<section id="perde3" class="kilitli">
+  <h2>3. Sınav masası — sabit yorum seti</h2>
+  <p class="dip">Sınav her koşuda aynı 14 yorumdur — değişen tek şey senin kurduğun arşiv. Böylece deneyler karşılaştırılabilir.</p>
+  <div id="sinavKart" hidden>
+    <div class="baroEtik"><span class="tag" id="sinavSayac"></span><span class="tag" id="sinavTahmin"></span></div>
+    <p id="sinavBaslik"></p>
+    <div class="kelimeSira" id="kelimeSira"></div>
+    <div class="terazi">
+      <div class="baro"><div class="orta"></div><div class="igne" id="igne"></div></div>
+      <div class="baroEtik"><small style="color:var(--duz)">← olumlu dil</small><small style="color:var(--tik)">olumsuz dil →</small></div>
+    </div>
+    <p id="kararYazi"></p>
+    <p id="sinavNot"></p>
+    <div class="sinavBtns">
+      <button id="tahDuz">Olumlu</button><button id="tahTik">Olumsuz</button>
+      <button id="kararBtn" class="ana" disabled>Kararı göster</button>
+      <button id="sonrakiBtn" disabled>Sonraki yorum →</button>
+    </div>
+  </div>
+  <div id="sonucKutu" hidden></div>
+  <div id="kendiDiv" hidden>
+    <h2>Kendi yorumunu dene</h2>
+    <p class="dip">Dedektife hiç görmediği bir cümle ver — kararını ve hangi kelimelerle verdiğini izle. Skora girmez.</p>
+    <textarea id="kendiMetin" placeholder="Örn: Bugün fena değildi"></textarea>
+    <div class="sinavBtns"><button id="kendiBtn">Dedektife sor</button></div>
+    <div id="kendiSonuc"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Deney defteri</h2>
+  <table class="defter"><thead><tr><th>Koşu</th><th>Arşiv</th><th>Denge</th><th>Etiket</th><th>Skor</th></tr></thead><tbody id="defter"></tbody></table>
+  <p class="dip" style="margin-top:10px">Hipotez ve gözlem notların:</p>
+  <textarea id="deneyNot" placeholder="Örn: dengesiz arşivde skorun düşeceğini sanıyorum çünkü..."></textarea>
+</section>
+<noscript>Deney için JavaScript açık olmalı.</noscript>
+</main>
+<script>
+const ARSIV=[
+ {m:"Yemekhanenin yeni menüsü çok lezzetli, herkes bayıldı",c:"duz"},
+ {m:"Kütüphanedeki sessiz köşe ders çalışmak için harika",c:"duz"},
+ {m:"Spor salonu yenilendi; ekipmanlar tertemiz ve kullanışlı",c:"duz"},
+ {m:"Öğretmenin verdiği proje görevi gerçekten eğlenceliydi",c:"duz"},
+ {m:"Okul gezisinde herkes çok mutluydu; mükemmel bir gündü",c:"duz"},
+ {m:"Yeni gelen kitaplar harika, kütüphaneden çıkmak istemedim",c:"duz"},
+ {m:"Kantindeki taze meyveler artık favorim oldu",c:"duz"},
+ {m:"Teneffüslerin uzaması çok güzel bir karar",c:"duz"},
+ {m:"Sınıf panosundaki sergimizi herkes çok beğendi",c:"duz"},
+ {m:"Robot kulübünde ilk denememiz başarılı oldu, çok gururluyuz",c:"duz"},
+ {m:"Müzik öğretmeni konsere bizi çok iyi hazırladı",c:"duz"},
+ {m:"Bahçedeki yeni oturma alanları çok rahat",c:"duz"},
+ {m:"Arkadaşımla hazırladığımız sunum tam not aldı",c:"duz"},
+ {m:"Servis artık zamanında geliyor; sabah rahatım",c:"duz"},
+ {m:"Bilim şenliğindeki deneyler inanılmaz keyifliydi",c:"duz"},
+ {m:"Yeni basketbol sahası beklediğimden de güzel çıktı",c:"duz"},
+ {m:"Okul korosu ilk konserini verdi; herkes ayakta alkışladı",c:"duz"},
+ {m:"Tiyatro kulübünün oyunu muhteşemdi, tekrar izlerim",c:"duz"},
+ {m:"Sınav zordu ama başardım, rahatladım",c:"duz"},
+ {m:"Kantin sırası o kadar uzundu ki teneffüs bitti",c:"tik"},
+ {m:"Yeni oturma alanlarına gölge yapılmamış, güneşte durulmuyor",c:"tik"},
+ {m:"Servis yine geç kaldı; ilk dersi kaçırdım",c:"tik"},
+ {m:"Kütüphanedeki bilgisayarlar çok yavaş, ödev yetiştiremedim",c:"tik"},
+ {m:"Gezi çok kısa sürdü, müzeye doyamadık",c:"tik"},
+ {m:"Spor salonundaki duşlar bozuk, kimse kullanamıyor",c:"tik"},
+ {m:"Yemek soğuktu ve makarna yapışmıştı",c:"tik"},
+ {m:"Yeni ders programı yüzünden iki kulüp çakışıyor; seçmek zorundayım",c:"tik"},
+ {m:"Bahçedeki salıncak hâlâ tamir edilmedi",c:"tik"},
+ {m:"Sınav haftasında üç yazılı aynı güne denk geldi; çok yorucuydu",c:"tik"},
+ {m:"Proje ödevinin süresi çok kısaydı, yetiştiremedik",c:"tik"},
+ {m:"Kantindeki fiyatlar zamlandı, harçlık yetmiyor",c:"tik"},
+ {m:"Teneffüs zili erken çalıyor; kimse oyunu bitiremiyor",c:"tik"},
+ {m:"Okul sitesi yine çöktü, ödev listesine ulaşamadım",c:"tik"},
+ {m:"Yeni alınan kalemlerin hepsi ilk gün bozuldu",c:"tik"},
+ {m:"Turnuva kötü organize edilmişti, saatlerce bekledik",c:"tik"},
+ {m:"Laboratuvar malzemeleri eksik, deneyi yapamadık",c:"tik"},
+ {m:"Sınıftaki projeksiyon sürekli kapanıyor; ders aksıyor",c:"tik"},
+ {m:"Gezi güzel başladı ama otobüs bozuldu, geri döndük",c:"tik"}
+];
+const SINAV=[
+ {m:"Kulüp başvurum kabul edildi, çok sevindim",c:"duz",not:""},
+ {m:"Kantin bugün korkunç kalabalıktı",c:"tik",not:""},
+ {m:"Hiç de fena değildi aslında",c:"duz",not:"Olumsuzlama tuzağı: model kelimeleri tek tek sayar; 'değil'in önceki kelimeyi çevirdiğini anlamaz. Kelimeleri hiç görmediyse kararsız kalır."},
+ {m:"Harika, servis yine geç kaldı",c:"tik",not:"İroni: 'harika' tek başına olumlu bir kelime ama cümle kızıyor. Model ironi bilmiyor; hangi kelimeleri tanıdığına bak."},
+ {m:"Herkes yeni menüye bayıldı",c:"duz",not:""},
+ {m:"Dolunay",c:"duz",not:"Tek kelime. Bu kelime arşivde yoksa skora katılmaz; geriye arşiv dengesi kalır ve dengeli arşivde model kararsızdır."},
+ {m:"Berbat bir gün değildi",c:"duz",not:"Yine olumsuzlama: model 'berbat' ve 'değildi'yi ayrı kelimeler olarak sayar; anlamın çevrildiğini bilmez. Kelimeleri hiç görmediyse kararsız kalır."},
+ {m:"Yemek güzeldi ama tatlı bitmişti",c:"tik",not:"Karışık duygu — model iki yönün tanıdığı kelimelerini toplar; tanımadıklarını skora katmaz."},
+ {m:"Ne güzel, yine üç yazılı aynı gün",c:"tik",not:"İroni: 'güzel' tek başına olumlu görünür ama cümle şikâyet ediyor. Sonucu modelin tanıdığı kelimeler belirler."},
+ {m:"Matematik bulmacaları hem zor hem keyifliydi",c:"duz",not:""},
+ {m:"Laboratuvarda deney yapamadık, malzeme yoktu",c:"tik",not:""},
+ {m:"Organizasyon süperdi, saatlerce beklemeye değdi",c:"duz",not:"İçinde 'beklemek' var ama genel duygu olumlu — model ağırlıkları toplar."},
+ {m:"Fena değil",c:"duz",not:"İki kelime; model 'değil'in 'fena'yı çevirdiğini anlamaz. Kelimeleri hiç görmediyse kararsız kalır."},
+ {m:"Konser provası teneffüsüme girdi, kızdım",c:"tik",not:""}
+];
+const STOP=new Set("ve bir için ile bu o de da ne mi mu mü çok daha en ki gibi kadar olan olarak günü günleri açık ama ya da ise üzere sonra önce her hangi ona onu bunu şunu şu biz siz onlar ben sen nedeniyle nedenini kimse".split(" "));
+const el=id=>document.getElementById(id);
+const escHTML=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const secilen=new Set();
+let model=null,sinavI=0,tahmin=null,dogruSay=0,tahminSay=0,kosuNo=0,yt=0,yd=0,kararsizSay=0,kararAnim=0;
+
+function tokenize(m){return m.toLocaleLowerCase("tr").replace(/[^a-zçğıöşüâîû0-9\s]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));}
+function karistirMi(){return el("karistir").checked;}
+function gercekSinif(i){const c=ARSIV[i].c;return karistirMi()?(c==="duz"?"tik":"duz"):c;}
+function arsivCiz(){
+ el("arsiv").innerHTML=ARSIV.map((h,i)=>
+  `<div class="haber${secilen.has(i)?" secili":""}"><span class="chip ${h.c}">${h.c==="duz"?"OLUMLU":"OLUMSUZ"}</span><span class="metin">${escHTML(h.m)}</span><button class="ekleBtn" data-i="${i}">${secilen.has(i)?"Arşivde ✓":"Arşive ekle"}</button></div>`).join("");
+ const adet={duz:0,tik:0};secilen.forEach(i=>adet[gercekSinif(i)]++);
+ const n=secilen.size,k=karistirMi();
+ el("arsivDurum").innerHTML=(n?`Arşivde ${n} yorum var${k?" (etiketler karışık — model ters öğrenecek)":""}: model ${adet.duz} olumlu, ${adet.tik} olumsuz yorum görecek.`:"Arşiv boş — yukarıdan yorum seç ya da hazır kurulumu kullan.")+
+  (k?' <span class="karisikYazi">ETİKETLER KARIŞIK</span>':"");
+ el("egitBtn").disabled=!(adet.duz>=2&&adet.tik>=2);
+ el("egitBtn").textContent=n?`Dedektifi ${n} yorumla eğit →`:"Dedektifi eğit →";
+ document.querySelectorAll(".ekleBtn").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i;secilen.has(i)?secilen.delete(i):secilen.add(i);
+   model=null;el("perde2").classList.add("kilitli");el("perde3").classList.add("kilitli");arsivCiz();});
+}
+el("karistir").onchange=()=>{model=null;el("perde2").classList.add("kilitli");el("perde3").classList.add("kilitli");arsivCiz();};
+const esitSec=(arr,n)=>Array.from({length:n},(_,k)=>arr[Math.floor(k*arr.length/n)]);
+document.querySelectorAll("[data-hazir]").forEach(b=>b.onclick=()=>{
+ secilen.clear();const t=b.dataset.hazir;
+ const duzI=ARSIV.map((h,i)=>h.c==="duz"?i:-1).filter(i=>i>=0),tikI=ARSIV.map((h,i)=>h.c==="tik"?i:-1).filter(i=>i>=0);
+ if(t==="dengeli"){esitSec(duzI,8).forEach(i=>secilen.add(i));esitSec(tikI,8).forEach(i=>secilen.add(i));}
+ else if(t==="tik"){duzI.slice(0,2).forEach(i=>secilen.add(i));tikI.slice(0,12).forEach(i=>secilen.add(i));}
+ else if(t==="duz"){duzI.slice(0,12).forEach(i=>secilen.add(i));tikI.slice(0,2).forEach(i=>secilen.add(i));}
+ else if(t==="hepsi")ARSIV.forEach((_,i)=>secilen.add(i));
+ model=null;el("perde2").classList.add("kilitli");el("perde3").classList.add("kilitli");arsivCiz();});
+
+["yeniDuz","yeniTik"].forEach(id=>el(id).onclick=()=>{
+ const m=el("yeniMetin").value.trim();if(!m)return;
+ ARSIV.push({m,c:id==="yeniDuz"?"duz":"tik"});
+ secilen.add(ARSIV.length-1);el("yeniMetin").value="";
+ model=null;el("perde2").classList.add("kilitli");el("perde3").classList.add("kilitli");arsivCiz();});
+const uyku=ms=>new Promise(r=>setTimeout(r,ms));
+let eaSkip=false,egitimSuruyor=false;
+el("eaHiz").onclick=()=>{eaSkip=true;};
+el("egitBtn").onclick=async()=>{
+ if(egitimSuruyor)return;
+ const sirali=[...secilen].sort((a,b)=>a-b);
+ const sayi={duz:{},tik:{}},toplam={duz:0,tik:0},doc={duz:0,tik:0},vocab=new Set();
+ egitimSuruyor=true;eaSkip=false;
+ el("egitAnim").hidden=false;el("eaMetin").innerHTML="";el("dJar").innerHTML="";el("tJar").innerHTML="";
+ el("dSay").textContent="0 kelime";el("tSay").textContent="0 kelime";el("eaBar").style.width="0";
+ el("egitBtn").disabled=true;el("karistir").disabled=true;
+ document.querySelectorAll("[data-hazir],.ekleBtn").forEach(b=>b.disabled=true);
+ const bekle=sirali.length>24?180:360;
+ let okunan=0;
+ for(const i of sirali){
+  const c=gercekSinif(i),kelimeler=tokenize(ARSIV[i].m);doc[c]++;
+  const satir=el("arsiv").children[i];if(satir)satir.classList.add("okunuyor");
+  if(!eaSkip){
+   el("eaDurum").textContent=`Dedektif okuyor… ${okunan+1}/${sirali.length} yorum — kelimeleri ${c==="duz"?"OLUMLU":"OLUMSUZ"} kavanozuna atıyor`;
+   el("eaMetin").innerHTML=kelimeler.map(w=>`<span class="wcip ${c==="duz"?"d":"t"}">${w}</span>`).join("")||'<span class="dip">(sayılacak kelime yok)</span>';
+   await uyku(bekle);
+  }
+  for(const w of kelimeler){sayi[c][w]=(sayi[c][w]||0)+1;toplam[c]++;vocab.add(w);}
+  if(!eaSkip){
+   const jar=el(c==="duz"?"dJar":"tJar");
+   kelimeler.forEach(w=>{const cip=document.createElement("span");cip.className="wcip "+(c==="duz"?"d":"t");cip.textContent=w;jar.appendChild(cip);});
+   while(jar.children.length>70)jar.firstChild.remove();
+   el("eaMetin").innerHTML="";el(c==="duz"?"dSay":"tSay").textContent=toplam[c]+" kelime";
+   await uyku(130);
+  }
+  if(satir){satir.classList.remove("okunuyor");satir.classList.add("okundu");}
+  okunan++;el("eaBar").style.width=Math.round(okunan/sirali.length*100)+"%";
+ }
+ el("dSay").textContent=toplam.duz+" kelime";el("tSay").textContent=toplam.tik+" kelime";
+ el("eaDurum").innerHTML=`Okuma bitti — <b>model aslında şu iki kavanozdur:</b> her kelimenin hangi sınıfta kaç kez geçtiğinin sayımı. Başka hiçbir şey bilmiyor.`;
+ if(!eaSkip)await uyku(1600);
+ model={sayi,toplam,doc,V:vocab.size,vocab};
+ el("perde2").classList.remove("kilitli");el("perde3").classList.remove("kilitli");
+ el("modelDurum").innerHTML=`Dedektif <b>${doc.duz+doc.tik} yorumdan</b> ${vocab.size} kelime öğrendi${karistirMi()?" <span class='karisikYazi'>(etiketler karışık!)</span>":""}. Arşiv dengesi: <b>${doc.duz} olumlu / ${doc.tik} olumsuz</b> — denge bozuksa model baştan o yöne meyillidir.`;
+ const fark=(w,c1,c2)=>Math.log(((sayi[c1][w]||0)+1)/(toplam[c1]+vocab.size))-Math.log(((sayi[c2][w]||0)+1)/(toplam[c2]+vocab.size));
+ const liste=c=>[...vocab].map(w=>({w,f:fark(w,c,c==="tik"?"duz":"tik"),n:sayi[c][w]||0})).filter(x=>x.n>0).sort((a,b)=>b.f-a.f).slice(0,8);
+ [["tik","tikKelimeler"],["duz","duzKelimeler"]].forEach(([c,hedef])=>{
+   const L=liste(c),mx=L.length?Math.abs(L[0].f):1;
+   el(hedef).innerHTML=L.map(x=>`<div class="krow"><b>${x.w}</b><div class="kbar ${c}" style="width:${Math.round(Math.abs(x.f)/mx*130)+6}px"></div><span>${x.n} kez</span></div>`).join("");});
+ sinavI=0;dogruSay=0;tahminSay=0;yt=0;yd=0;kararsizSay=0;
+ el("sonucKutu").hidden=true;el("kendiDiv").hidden=false;el("kendiSonuc").innerHTML="";
+ sinavAc();
+ el("egitAnim").hidden=true;egitimSuruyor=false;
+ el("karistir").disabled=false;
+ document.querySelectorAll("[data-hazir]").forEach(b=>b.disabled=false);
+ arsivCiz();
+ el("perde2").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function logP(w,c){return Math.log(((model.sayi[c][w]||0)+1)/(model.toplam[c]+model.V));}
+function karar(metin){
+ const itmeler=tokenize(metin).map(w=>{
+  const bilinmiyor=!model.vocab.has(w);
+  return {w,it:bilinmiyor?0:logP(w,"tik")-logP(w,"duz"),bilinmiyor};
+ });
+ let skor=Math.log(model.doc.tik/model.doc.duz);
+ itmeler.forEach(x=>{if(!x.bilinmiyor)skor+=x.it});
+ const tahmin=Math.abs(skor)<1e-12?"kararsiz":skor>0?"tik":"duz";
+ return{kelimeler:itmeler,skor,tahmin};
+}
+function sinavAc(){
+ kararAnim++;
+ const s=SINAV[sinavI];tahmin=null;
+ el("sinavKart").hidden=false;
+ el("sinavSayac").textContent=`Yorum ${sinavI+1} / ${SINAV.length}`;
+ el("sinavTahmin").textContent="";
+ el("sinavBaslik").textContent=s.m;
+ el("kelimeSira").innerHTML="";
+ el("kararYazi").innerHTML="";el("sinavNot").textContent="";
+ el("igne").style.left=Math.max(2,Math.min(98,50+(Math.log(model.doc.tik/model.doc.duz)/8)*45))+"%";
+ ["tahDuz","tahTik"].forEach(id=>{el(id).disabled=false;el(id).style.background="";el(id).style.color="";});
+ el("kararBtn").disabled=true;el("sonrakiBtn").disabled=true;el("sonrakiBtn").textContent="Sonraki yorum →";
+}
+["tahDuz","tahTik"].forEach(id=>el(id).onclick=()=>{
+ tahmin=id==="tahDuz"?"duz":"tik";el("kararBtn").disabled=false;
+ el("tahDuz").style.background=tahmin==="duz"?"var(--duz)":"";el("tahDuz").style.color=tahmin==="duz"?"#fff":"";
+ el("tahTik").style.background=tahmin==="tik"?"var(--tik)":"";el("tahTik").style.color=tahmin==="tik"?"#fff":"";
+ el("sinavTahmin").textContent="Tahminin: "+(tahmin==="duz"?"Olumlu":"Olumsuz");});
+el("kararBtn").onclick=()=>{
+ const s=SINAV[sinavI],r=karar(s.m),anim=++kararAnim;
+ const sira=el("kelimeSira");
+ sira.innerHTML=r.kelimeler.map(x=>`<span class="kelime" data-it="${x.it.toFixed(2)}" data-b="${x.bilinmiyor?1:0}">${x.w}</span>`).join("");
+ if(!r.kelimeler.length)sira.innerHTML='<span class="kelime geldi ky">bilinen kelime yok</span>';
+ let k=0,top=Math.log(model.doc.tik/model.doc.duz);
+ const chips=[...sira.children];
+ const adim=()=>{
+   if(anim!==kararAnim)return;
+   if(k<chips.length){
+     const it=+chips[k].dataset.it||0;top+=it;
+     chips[k].classList.add("geldi",it>.15?"kt":it<-.15?"kd":"ky");
+     chips[k].title=chips[k].dataset.b==="1"?"bilinmiyor — skora katılmıyor":it>0?"olumsuz yönüne "+it.toFixed(1):it<0?"olumlu yönüne "+(-it).toFixed(1):"etkisiz";
+     el("igne").style.left=Math.max(2,Math.min(98,50+(top/8)*45))+"%";
+     k++;setTimeout(adim,420);
+   }else{
+     const d=r.tahmin;
+     const kararMetni=d==="kararsiz"?"KARARSIZ — iki taraf eşit görünüyor":d==="tik"?"OLUMSUZ dil kokuyor":"OLUMLU dil kokuyor";
+     el("kararYazi").innerHTML=`Dedektifin kararı: <b class="${d}">${kararMetni}</b> · Gerçek duygu: <b class="${s.c}">${s.c==="tik"?"OLUMSUZ":"OLUMLU"}</b>`;
+     if(d==="kararsiz")kararsizSay++;else if(d===s.c)dogruSay++;else if(d==="tik")yt++;else yd++;
+     if(tahmin){tahminSay++;el("sinavTahmin").textContent="Tahminin: "+(tahmin===s.c?"doğru ✓":"yanlış ✗");}
+     const sonucNotu=d==="kararsiz"?"Bu koşuda dedektif kararsız kaldı — bilinen kelime az ya da kanıtlar dengeli.":d===s.c?"Bu koşuda dedektif dili doğru okudu.":"Bu koşuda dedektif yanıldı — hangi kelimeleri nasıl saydığına bak.";
+    el("sinavNot").textContent=(s.not?s.not+" ":"")+sonucNotu;
+     ["tahDuz","tahTik","kararBtn"].forEach(id=>el(id).disabled=true);
+     el("sonrakiBtn").disabled=false;
+     if(sinavI===SINAV.length-1){el("sonrakiBtn").textContent="Sınavı kapat →";}
+   }};
+ adim();
+};
+el("kendiBtn").onclick=()=>{
+ const m=el("kendiMetin").value.trim();if(!m)return;
+ const r=karar(m),d=r.tahmin,bilinenVar=r.kelimeler.some(x=>!x.bilinmiyor);
+ const kararMetni=d==="kararsiz"?"KARARSIZ — iki taraf eşit görünüyor":d==="tik"?"OLUMSUZ dil kokuyor":"OLUMLU dil kokuyor";
+ el("kendiSonuc").innerHTML='<div class="kelimeSira">'
+  +(r.kelimeler.length?r.kelimeler.map(x=>`<span class="kelime geldi ${x.it>.15?"kt":x.it<-.15?"kd":"ky"}" title="${x.bilinmiyor?"bilinmiyor — skora katılmıyor":x.it>0?"olumsuz yönüne "+x.it.toFixed(1):x.it<0?"olumlu yönüne "+(-x.it).toFixed(1):"etkisiz"}">${x.w}</span>`).join(""):'<span class="kelime geldi ky">bilinen kelime yok</span>')
+  +`</div><p>Dedektifin kararı: <b class="${d}">${kararMetni}</b>${d==="kararsiz"?" — kanıtlar eşit ya da bilinen kelime yok; karar arşiv dengesine kaldı.":bilinenVar?"":" — bilinen kelime yok; karar arşiv dengesine kaldı."}</p>`;
+};
+el("sonrakiBtn").onclick=()=>{
+ if(sinavI<SINAV.length-1){sinavI++;sinavAc();return;}
+ el("sinavKart").hidden=true;
+ kosuNo++;
+ const tr=document.createElement("tr");
+ tr.innerHTML=`<td>${kosuNo}</td><td>${model.doc.duz+model.doc.tik} yorum</td><td>${model.doc.duz} olumlu / ${model.doc.tik} olumsuz</td><td>${el("karistir").checked?"karışık":"doğru"}</td><td><b>${dogruSay} / ${SINAV.length}</b>${kararsizSay?` · ${kararsizSay} kararsız`:""}</td>`;
+ el("defter").appendChild(tr);
+ const kutu=el("sonucKutu");kutu.hidden=false;
+ kutu.innerHTML=`<h2>Koşu ${kosuNo} kapandı.</h2>
+ <p>Dedektif <b>${SINAV.length} yorumda ${dogruSay} doğru</b> karar verdi${tahminSay?`; sen ${tahminSay} tahminde bulundun`:""}. Sonuç deftere işlendi — arşivi değiştirip yeniden eğit, aynı sınavla karşılaştır.</p>
+ <p>Tuzak yorumları unutma: dedektif <b>'değil'in önceki kelimeyi çevirdiğini</b> anlamaz ve <b>ironi</b> bilmez; hiç görmediği kelimeyi skora katmaz. Duyguyu değil, <b>kelime kalıbını</b> ölçüyor.</p>
+ <p class="dip">Hata dağılımı: ${yt} olumlu yorumu olumsuz sandı · ${yd} olumsuz yorumu olumlu sandı · ${kararsizSay} yorumda kararsız kaldı.</p>`;
+ kutu.scrollIntoView({behavior:"smooth",block:"center"});
+};
+let perdeZoom=1;
+document.addEventListener("click",e=>{
+ const z=e.target.closest("[data-zoom]");if(!z)return;
+ perdeZoom=Math.max(.7,Math.min(1.8,Math.round((perdeZoom+.1*Number(z.dataset.zoom))*10)/10));
+ document.body.style.zoom=perdeZoom;
+ document.querySelector(".zoomPct").textContent="%"+Math.round(perdeZoom*100);});
+arsivCiz();
+</script>
+</body>
+</html>

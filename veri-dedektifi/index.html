@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veri Dedektifi</title>
+<!-- Tek dosya. Kurulum ve internet gerekmez. Çift tıklayıp tarayıcıda açın. -->
+<style id="kantinStili">
+  :root { --yazi:#2b2118; --soluk:#6b6154; --cizgi:#b9b09b; --ana:#2b2118; --ana-acik:#efe9d6; --vurgu:#a5732a; --vurgu-acik:#f6ecd7;
+    --dogru:#2e7d52; --dogru-acik:#dff0e5; --yanlis:#b5372c; --yanlis-acik:#f7dfd9;
+    --paper:#f7f3e8; --ink:#2b2118; --rule:#b9b09b; --accent:#e4dcc4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 Georgia, serif; background: var(--paper); color: var(--ink); }
+  h1, h2, h3 { margin: 0 0 8px; line-height: 1.25; } h1 { font-size: 22px; } h2 { font-size: 19px; } h3 { font-size: 16px; }
+  p { margin: 0 0 10px; }
+  button { font: 700 .84rem/1.4 "Trebuchet MS", sans-serif; cursor: pointer; border: 1px solid var(--ink); background: var(--paper); color: inherit; padding: 9px 12px; border-radius: 5px; }
+  button:hover:not(:disabled) { background: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.ana { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 700; }
+  button.kucuk { padding: 3px 10px; }
+  svg { display: block; width: 100%; height: auto; }
+  .soluk { color: var(--soluk); } .kucuk-yazi { font-size: 14px; }
+  .serit { padding: 10px 18px; display: flex; align-items: center; gap: 14px; border-bottom: 3px double var(--ink); flex-wrap: wrap; }
+  .serit h1 { margin: 0; flex: 1; font: normal clamp(30px,5vw,56px)/1 Georgia, serif; letter-spacing: -.05em; }
+  .sayfa { padding: 14px 18px 40px; max-width: 1500px; margin: auto; }
+  .kart { background: #fffdf6; border: 1px solid var(--rule); border-top: 4px solid var(--ink); padding: 14px; margin-bottom: 14px; }
+  .not { background: var(--vurgu-acik); border-left: 4px solid var(--vurgu); padding: 9px 12px; }
+  .duzen { display: grid; grid-template-columns: 330px minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .duzen { grid-template-columns: 1fr; } }
+  .izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .izgara.genis { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .dosya { position: relative; padding: 4px; text-align: center; }
+  .dosya .resim { border-radius: 4px; overflow: hidden; }
+  .dosya .ad { display: block; font-size: 12px; color: var(--soluk); margin-top: 2px; }
+  .dosya .damga { position: absolute; top: -7px; right: -7px; width: 34px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; padding: 2px; }
+  .dosya.ogretildi { border-color: var(--ink); background: var(--ana-acik); }
+  .dosya.secili { outline: 3px solid var(--vurgu); outline-offset: 1px; }
+  .dosya.bildi { border-color: #9ec7ae; } .dosya.bildi .ad { color: var(--dogru); font-weight: 700; }
+  .dosya.yanildi { border-color: var(--yanlis); background: var(--yanlis-acik); } .dosya.yanildi .ad { color: var(--yanlis); font-weight: 700; }
+  .buyuk-sahne { overflow: hidden; border: 1px solid var(--rule); max-width: 520px; }
+  table.ipuclari { border-collapse: collapse; margin: 10px 0; }
+  table.ipuclari th { text-align: left; color: var(--soluk); font-weight: 600; padding: 2px 16px 2px 0; }
+  table.ipuclari td { font-weight: 700; }
+  .rozet { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; background: var(--ana-acik); border-radius: 999px; padding: 2px 10px 2px 4px; vertical-align: middle; }
+  .rozet .resim { width: 26px; }
+  .secenekler { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .secenekler button { display: flex; flex-direction: column; align-items: center; min-width: 96px; font-weight: 700; }
+  .secenekler button .resim { width: 50px; }
+  .secenekler button.secili { border-color: var(--ink); background: var(--ana-acik); }
+  .robot { width: 64px; flex: none; }
+  .satir { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .buyuk-sayi { font-size: 46px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+  .rehber { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+  .rehber .resim { width: 42px; flex: none; }
+  .agac { text-align: center; overflow-x: auto; padding: 6px 0 10px; }
+  .dugum { display: inline-flex; flex-direction: column; align-items: center; }
+  .soru { background: var(--ink); color: var(--paper); font-weight: 700; border-radius: 999px; padding: 6px 18px; }
+  .dallar { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; border-top: 2px solid var(--rule); }
+  .dal { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px; }
+  .dal::before { content: ""; width: 2px; height: 10px; background: var(--cizgi); }
+  .deger { background: var(--vurgu-acik); border: 1px solid var(--vurgu); border-radius: 4px; padding: 1px 9px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .yaprak { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--rule); border-radius: 5px; padding: 6px 12px; background: #fffdf6; }
+  .yaprak .resim { width: 44px; }
+  .etiket { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .etiket.dogru { background: var(--dogru-acik); color: var(--dogru); } .etiket.yanlis { background: var(--yanlis-acik); color: var(--yanlis); }
+  .ayrinti { display: grid; grid-template-columns: minmax(200px, 360px) minmax(0, 1fr); gap: 16px; margin-bottom: 12px; }
+  #atolye { border-left: 5px solid var(--vurgu); }
+  #atolye summary { cursor: pointer; font-weight: 700; }
+  #brifing { margin: 16px 0; max-width: 72ch; }
+  #zarf { padding: 14px; border: 2px dashed var(--vurgu); border-radius: 5px; }
+  #zarf select { font: inherit; padding: 5px; max-width: 100%; }
+  .navlar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .navlar a, .navlar button { font: 700 .84rem/1.4 "Trebuchet MS", sans-serif; color: inherit; background: var(--paper); border: 1px solid var(--ink); border-radius: 999px; padding: 6px 13px; text-decoration: none; }
+  .navlar a:hover, .navlar button:hover { background: var(--accent); }
+  .navlar a.aktif { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .navlar .zoomPct { min-width: 46px; text-align: center; color: var(--soluk); font-size: 13px; font-weight: 600; }
+</style>
+<style id="cizgiStili" media="not all">
+:root{--ink:#2b2118;--paper:#f7f3e8;--rule:#b9b09b;--accent:#e4dcc4}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px/1.45 Georgia,serif;background:repeating-linear-gradient(0deg,#e7e4d4 0 1px,transparent 1px 9px),var(--paper)}#cizgimi-devral{max-width:1120px;margin:auto;padding:18px clamp(14px,4vw,54px) 50px}header,.controls,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:3px double var(--ink);padding-bottom:10px}a{color:inherit}h1{font:normal clamp(42px,7vw,82px)/1 Georgia,serif;letter-spacing:-.065em;margin:22px 0 5px}h2,p{margin:5px 0 12px}h2{font-size:1.3rem}.tag,small,button,summary,.legend,output{font:700 .84rem/1.4 "Trebuchet MS",sans-serif}.tag{text-transform:uppercase;letter-spacing:.12em;color:#78421b}.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}article,details{border:1px solid var(--rule);padding:12px;background:var(--paper)}article{border-top:4px solid var(--ink)}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:1;background:#f7f0dc}#sketch{cursor:crosshair;touch-action:none}button{border:1px solid var(--ink);border-radius:4px;background:var(--paper);color:inherit;padding:9px 12px;cursor:pointer}button:hover:not(:disabled){background:var(--accent)}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--ink);color:white}button.primary:hover{background:#395347}button:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #087282;outline-offset:2px}.controls{margin:10px 0}.legend{color:#48594f;min-height:1.5em}details{margin:12px 0}summary{cursor:pointer}.samples{display:flex;flex-wrap:wrap;gap:6px}.samples canvas{width:60px;border:1px solid var(--rule)}.pickGrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;text-align:center}.pick canvas{width:56px;display:block;border:1px solid var(--rule)}.pick small{font-weight:400;color:#48594f}.pick.secili{outline:3px solid var(--accent);background:#efe9d2}#drawStatus{min-height:1.6em}#pixelInfo{border-left:3px solid var(--accent);padding-left:10px}
+#cizgimi-devral .navlar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#cizgimi-devral .navlar a,#cizgimi-devral .navlar button{border:1px solid var(--ink);border-radius:999px;background:var(--paper);color:inherit;padding:6px 12px;font:700 .8rem "Trebuchet MS",sans-serif;text-decoration:none;cursor:pointer}#cizgimi-devral .navlar a:hover,#cizgimi-devral .navlar button:hover{background:var(--accent)}#cizgimi-devral .navlar a.aktif{background:var(--ink);color:var(--paper)}#cizgimi-devral .navlar .zoomPct{font:700 .8rem "Trebuchet MS",sans-serif;color:#48594f;min-width:42px;text-align:center}
+@media(max-width:650px){.bench{grid-template-columns:1fr 1fr;gap:8px}.bench article:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}.bench article:first-child canvas{grid-column:2;grid-row:1/4}.bench article:first-child h2{grid-column:1}.bench article:first-child .controls{grid-column:1}.bench article{padding:8px}h2{font-size:1rem}.samples canvas{width:46px}}
+#cizgimi-devral{max-width:1560px}.bench.large{grid-template-columns:repeat(2,minmax(0,1fr))}.bench.large article:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.bench.large article:first-child canvas{grid-column:2;grid-row:1/4}.bench.large article:first-child .controls{grid-column:1}
+@media(max-width:650px){.bench.large{grid-template-columns:1fr}.bench.large article:first-child{display:block}}
+</style>
+
+</head>
+<body>
+<div id="kantin">
+<div class="serit"><h1>Veri Dedektifi</h1><nav class="navlar" aria-label="Oyunlar"><a href="../index.html">← Atölyeler</a><a href="#kantin" data-nav="kantin">Kantin</a><a href="#cizgimi-devral" data-nav="cizgimi">Çizgimi Devral</a><button data-zoom="-1" aria-label="Küçült">−</button><span class="zoomPct">%100</span><button data-zoom="1" aria-label="Büyüt">+</button></nav><button id="sifirla">Baştan başla</button></div>
+<div class="sayfa">
+  <div class="kart">
+    <p>Kantinden yiyecek kayboluyor. Üç şüpheli var: <b>kedi, karga ve sincap</b>. Rehber sizde; dedektif onu okuyamıyor. Yalnızca ona öğrettiğiniz dosyalardan bir kural çıkarıyor.</p>
+    <p class="not" style="margin:0"><b>Göreviniz:</b> Bir dosya açıp rehbere göre suçluyu işaretleyin. Sonra <b>Dedektifin aklını göster</b> ile öğrendiği kurala bakın. Yanlış ipucuna güveniyorsa hangi örnek fikrini değiştirir?</p>
+  </div>
+  <p class="kart"><b>Atölyeler:</b> <a href="#cizgimi-devral">Çizgimi Devral</a> · aynı çizgiyi iki modele ver.</p>
+  <details class="kart" id="atolye">
+    <summary>Ekip atölyesi · Kantin soruşturması</summary>
+    <div id="brifing" aria-live="polite"></div>
+    <div id="zarf" hidden>
+      <h3>Mühürlü zarf · Yağmurlu salı</h3>
+      <p>Gündüz iki ayrı ihbar geliyor. İkisinde de simit eksik. Yağmur bütün izleri silmiş. İki ihbarda da dedektifin gördüğü ipuçları aynı.</p>
+      <p id="zarfTahmin"></p>
+      <form id="oyForm">
+        <label for="kurulOyu">İki ihbar için kurul kararınız:</label>
+        <select id="kurulOyu" required>
+          <option value="">Önce ekipçe tartışın…</option>
+          <option>İkisi de karga</option><option>İkisi de sincap</option><option>Kanıt yetmiyor</option>
+        </select>
+        <button class="ana">Kararı kaydet ve zarfı aç</button>
+      </form>
+      <p id="kamera" class="not" aria-live="polite" hidden></p>
+    </div>
+    <div class="satir"><button id="onceki">← Önceki görev</button><button id="sonraki">Sonraki görev →</button></div>
+  </details>
+  <div class="duzen">
+    <div class="kart"><h2>Vaka dosyaları</h2><p class="soluk kucuk-yazi" id="sayim"></p><div class="izgara" id="arsiv"></div></div>
+    <div class="kart" id="dosya"></div>
+    <div><div class="kart" id="dedektif"></div><div class="kart" id="rehber"></div></div>
+  </div>
+  <div class="kart" id="akil" hidden></div>
+  <div class="kart" id="sinav" hidden></div>
+</div>
+</div>
+<main id="cizgimi-devral" hidden>
+<header><span class="tag">Piksel atölyesi / 02</span><nav class="navlar" aria-label="Oyunlar"><a href="../index.html">← Atölyeler</a><a href="#kantin" data-nav="kantin">Kantin</a><a href="#cizgimi-devral" data-nav="cizgimi">Çizgimi Devral</a><button data-zoom="-1" aria-label="Küçült">−</button><span class="zoomPct">%100</span><button data-zoom="1" aria-label="Büyüt">+</button></nav></header>
+<h1>Çizgimi Devral.</h1><p>Bir çizgi çiz. İki model de aynı yerden başlasın. Biri yalnızca hayvan çizimleri gördü, diğeri yalnızca araç. Üçüncü modeli sen eğit: aşağıdan arşivini seç.</p>
+<div class="controls"><span class="tag">64 × 64 piksel</span><button id="zoomArt" aria-pressed="false" aria-controls="artBench">Tuvalleri büyüt</button></div>
+<div class="bench" id="artBench">
+<article><span class="tag">01 / Sen</span><h2>Başlangıç çizgin</h2><canvas id="sketch" width="768" height="768" tabindex="0" aria-label="Piksel kâğıdı. Ok tuşlarıyla gezin, boşlukla piksel ekle veya sil."></canvas><div class="controls"><button id="preset">V çiz</button><button id="rubber" aria-pressed="false">Silgi</button><button id="erase">Temizle</button></div></article>
+<article><span class="tag">02 / Model A</span><h2>Hayvanlarla öğrendi</h2><canvas id="animalPrint" width="768" height="768" role="img" aria-label="Hayvan örnekleriyle eğitilen modelin piksel çizimi"></canvas></article>
+<article><span class="tag">03 / Model B</span><h2>Araçlarla öğrendi</h2><canvas id="vehiclePrint" width="768" height="768" role="img" aria-label="Araç örnekleriyle eğitilen modelin piksel çizimi"></canvas></article>
+<article><span class="tag">04 / Model C — senin</span><h2>Senin arşivinle</h2><canvas id="customPrint" width="768" height="768" role="img" aria-label="Senin seçtiğin örneklerle eğitilen modelin piksel çizimi"></canvas><p class="legend" id="mineDurum">Henüz eğitilmedi — aşağıdan arşivini seç.</p></article>
+</div>
+<div class="controls"><button class="primary" id="takeover">Çizgimi devral →</button><button id="reinterpret">Aynı çizgiyi başka yorumla</button><button id="stepPixel">Bir piksel ilerle</button><button id="replay">Aynı koşullarla başa sar</button></div>
+<p id="drawStatus" role="status"></p>
+<details id="trainPanel"><summary><b>Kendi modelini eğit</b></summary><p>Üç defterdeki 22 şekilden istediklerini seç; modelin yalnızca seçtiklerinin arasından çizgine en çok benzeyen şekli bulur ve onun örnekleriyle çizgini tamamlar. En az bir şekil işaretle.</p><div class="pickGrid" id="pickGrid"></div><div class="controls"><button id="trainMine" class="primary" disabled>Arşivimle eğit ve çiz →</button></div></details>
+<details><summary>Bir hamleye yakından bak</summary><p>Sarı çerçeve sıradaki piksel. Modeller çevresindeki renklere göre olasılık hesaplıyor. İstersen ikisinin de sıradaki pikselini sen belirle.</p><p id="pixelInfo"></p><div class="controls" id="override"></div></details>
+<details><summary>Bu modeller ne gördü?</summary><p>Her defterde altı farklı şekil ve her şeklin on iki örneği var. Model, çizgini ve örnekleri ortak ölçekte karşılaştırıyor. Örneğin iki teker ve aralarındaki kadro, tek bir çizgiden daha ayırt edici. İlk yorum en yakın şekildir; bu, modelin o nesneyi kesin olarak tanıdığı anlamına gelmez.</p><h2>Hayvan defteri</h2><div class="samples" id="animalSamples"></div><h2>Araç defteri</h2><div class="samples" id="vehicleSamples"></div><p>Üretirken hazır bir resmi açmıyorlar. İkisi de aynı sayı dizisini kullanarak her boş kare için bir renk seçiyor. Seçilen piksel bir sonraki kararda ipucu oluyor. Bu küçük model, resim üretmenin bir yolunu gösterir; bir difüzyon modeli değildir.</p></details>
+<noscript>Deney için JavaScript açık olmalı.</noscript>
+</main>
+
+<script>
+// ====================== 1. OYUNUN VERİSİ ======================
+const HAYVANLAR = [
+  { id: 'kedi', ad: 'Kedi', kesin: 'Yalnızca gece gelir. Pati izi bırakır.', genellikle: 'En çok sandviçi sever.' },
+  { id: 'karga', ad: 'Karga', kesin: 'Yalnızca gündüz gelir. Pençe izi bırakır.', genellikle: 'En çok simidi sever.' },
+  { id: 'sincap', ad: 'Sincap', kesin: 'Yalnızca gündüz gelir. Pati izi bırakır.', genellikle: 'En çok kuruyemişi sever.' }
+];
+// Dedektifin her vakada baktığı üç ipucu.
+const IPUCLARI = [
+  { id: 'iz', ad: 'İz', degerler: { pati: 'pati izi', pence: 'pençe izi', yok: 'iz bulunamadı' } },
+  { id: 'saat', ad: 'Saat', degerler: { gece: 'gece', gunduz: 'gündüz' } },
+  { id: 'yiyecek', ad: 'Çalınan yiyecek', degerler: { sandvic: 'sandviç', kuruyemis: 'kuruyemiş', simit: 'simit' } }
+];
+const vaka = (iz, saat, yiyecek) => ({ iz, saat, yiyecek });
+// Çocukların dedektife öğretebileceği 18 dosya.
+const ARSIV = [
+  vaka('pati', 'gece', 'sandvic'), vaka('pence', 'gunduz', 'simit'), vaka('pati', 'gunduz', 'kuruyemis'),
+  vaka('pence', 'gunduz', 'simit'), vaka('pati', 'gunduz', 'kuruyemis'), vaka('yok', 'gece', 'sandvic'),
+  vaka('pati', 'gunduz', 'simit'), vaka('pati', 'gece', 'simit'), vaka('pence', 'gunduz', 'sandvic'),
+  vaka('pati', 'gunduz', 'kuruyemis'), vaka('pence', 'gunduz', 'kuruyemis'), vaka('pati', 'gece', 'kuruyemis'),
+  vaka('pence', 'gunduz', 'simit'), vaka('yok', 'gece', 'simit'), vaka('pati', 'gunduz', 'sandvic'),
+  vaka('pence', 'gunduz', 'sandvic'), vaka('yok', 'gece', 'kuruyemis'), vaka('pati', 'gunduz', 'simit')
+];
+// Deneyleri karşılaştırmak için aynı 20 sınav vakası kullanılır.
+const BUYUK_VAKA = [
+  vaka('pati', 'gece', 'simit'), vaka('pence', 'gunduz', 'sandvic'), vaka('pati', 'gunduz', 'simit'), vaka('yok', 'gece', 'kuruyemis'),
+  vaka('pence', 'gunduz', 'kuruyemis'), vaka('pati', 'gunduz', 'sandvic'), vaka('pati', 'gece', 'sandvic'), vaka('pence', 'gunduz', 'simit'),
+  vaka('pati', 'gunduz', 'kuruyemis'), vaka('yok', 'gece', 'simit'), vaka('pence', 'gunduz', 'sandvic'), vaka('pati', 'gece', 'kuruyemis'),
+  vaka('pati', 'gunduz', 'simit'), vaka('pence', 'gunduz', 'kuruyemis'), vaka('yok', 'gece', 'sandvic'), vaka('pati', 'gunduz', 'sandvic'),
+  vaka('pence', 'gunduz', 'simit'), vaka('pati', 'gece', 'simit'), vaka('pati', 'gunduz', 'kuruyemis'), vaka('pence', 'gunduz', 'sandvic')
+];
+// Bir vakanın gerçek suçlusu rehberdeki kesin kurallardan çıkar.
+function gercekSuclu(ipuclari) {
+  if (ipuclari.saat === 'gece') return 'kedi';
+  return ipuclari.iz === 'pence' ? 'karga' : 'sincap';
+}
+
+// ====================== 2. DEDEKTİFİN ÖĞRENMESİ (karar ağacı) ======================
+function say(ornekler) {
+  const sayim = { kedi: 0, karga: 0, sincap: 0 };
+  for (const ornek of ornekler) sayim[ornek.etiket] += 1;
+  return sayim;
+}
+function enCok(sayim, esitlikte) {
+  let secilen = esitlikte || 'kedi';
+  for (const id of Object.keys(sayim)) if (sayim[id] > sayim[secilen]) secilen = id;
+  return secilen;
+}
+// Karışıklık: örneklerin hepsi aynı hayvansa 0; hayvanlar karışıksa büyür.
+function karisiklik(ornekler) {
+  let toplam = 0;
+  for (const adet of Object.values(say(ornekler))) {
+    if (adet > 0) toplam -= (adet / ornekler.length) * Math.log2(adet / ornekler.length);
+  }
+  return toplam;
+}
+function grupla(ornekler, ipucu) {
+  const gruplar = {};
+  for (const ornek of ornekler) (gruplar[ornek.ipuclari[ipucu]] = gruplar[ornek.ipuclari[ipucu]] || []).push(ornek);
+  return gruplar;
+}
+// ornekler: [{ ipuclari, etiket }]. Dedektif her adımda örnekleri en iyi ayıran ipucunu seçer.
+function agacKur(ornekler, kullanilan, ustEtiket) {
+  if (ornekler.length === 0) return null;
+  kullanilan = kullanilan || [];
+  const sayim = say(ornekler);
+  const dugum = { sayim, adet: ornekler.length, etiket: enCok(sayim, ustEtiket) };
+  if (karisiklik(ornekler) === 0) return dugum;
+  let secilen = null;
+  let enIyiKazanc = -1;
+  for (const ipucu of IPUCLARI) {
+    if (kullanilan.includes(ipucu.id)) continue;
+    const gruplar = Object.values(grupla(ornekler, ipucu.id));
+    if (gruplar.length < 2) continue;
+    let kalan = 0;
+    for (const grup of gruplar) kalan += (grup.length / ornekler.length) * karisiklik(grup);
+    const kazanc = karisiklik(ornekler) - kalan;
+    if (kazanc > enIyiKazanc + 1e-9) { enIyiKazanc = kazanc; secilen = ipucu.id; }
+  }
+  if (!secilen) return dugum;
+  dugum.ipucu = secilen;
+  dugum.dallar = {};
+  for (const [deger, grup] of Object.entries(grupla(ornekler, secilen))) dugum.dallar[deger] = agacKur(grup, kullanilan.concat(secilen), dugum.etiket);
+  return dugum;
+}
+// Eğitilmemiş dedektifin "rastgele" tahminleri (her açılışta aynı kalsın diye sabit bir liste).
+const RASTGELE = [0, 2, 1, 1, 1, 0, 2, 1, 0, 2, 2, 0, 1, 0, 0, 1, 2, 2, 2, 1];
+// Dedektifin bir vaka için kararı ve hangi ipuçlarına bakarak karar verdiği.
+function tahminEt(agac, ipuclari, sira) {
+  if (!agac) return { etiket: HAYVANLAR[RASTGELE[sira % RASTGELE.length]].id, yol: [], rastgele: true, gorulmedi: false };
+  let dugum = agac;
+  const yol = [];
+  while (dugum.ipucu) {
+    const deger = ipuclari[dugum.ipucu];
+    const sonraki = dugum.dallar[deger];
+    yol.push({ ipucu: dugum.ipucu, deger, gorulmedi: !sonraki });
+    if (!sonraki) return { etiket: dugum.etiket, yol, rastgele: false, gorulmedi: true };   // bu değeri hiç görmemiş
+    dugum = sonraki;
+  }
+  return { etiket: dugum.etiket, yol, rastgele: false, gorulmedi: false, yaprakSayimi: dugum.sayim };
+}
+// etiketler: { dosyaSırası: hayvan } -> dedektifin ağacı
+function dedektifiEgit(etiketler) {
+  const ornekler = [];
+  for (const sira of Object.keys(etiketler)) ornekler.push({ ipuclari: ARSIV[sira], etiket: etiketler[sira] });
+  return agacKur(ornekler);
+}
+function buyukVakayiCoz(agac) {
+  return BUYUK_VAKA.map((ipuclari, sira) => {
+    const tahmin = tahminEt(agac, ipuclari, sira);
+    return { ipuclari, tahmin, gercek: gercekSuclu(ipuclari), dogru: tahmin.etiket === gercekSuclu(ipuclari) };
+  });
+}
+
+// ====================== 3. ÇİZİMLER ======================
+function yiyecekCiz(tur) {
+  if (tur === 'sandvic') return '<polygon points="-15,0 15,0 0,-20" fill="#f3d48f" stroke="#b98a3e" stroke-width="1.5"/><line x1="-10" y1="-6" x2="10" y2="-6" stroke="#5fae4e" stroke-width="3"/><line x1="-6.5" y1="-11" x2="6.5" y2="-11" stroke="#d9534f" stroke-width="3"/>';
+  if (tur === 'kuruyemis') return '<circle cx="-7" cy="-11" r="3.6" fill="#a0622d"/><circle cx="0" cy="-13" r="3.6" fill="#b8763a"/><circle cx="7" cy="-11" r="3.6" fill="#a0622d"/><circle cx="-3.5" cy="-9" r="3.6" fill="#b8763a"/><circle cx="3.5" cy="-9" r="3.6" fill="#8a5224"/><path d="M-15 -9 Q0 8 15 -9 Z" fill="#6fa8d6" stroke="#3f7fb3" stroke-width="1.2"/>';
+  return '<circle cx="0" cy="-11" r="8.5" fill="none" stroke="#c8842c" stroke-width="6.5"/><g fill="#f8e7b8"><circle cx="0" cy="-19.5" r="1.1"/><circle cx="6" cy="-17" r="1.1"/><circle cx="8.5" cy="-11" r="1.1"/><circle cx="6" cy="-5" r="1.1"/><circle cx="0" cy="-2.5" r="1.1"/><circle cx="-6" cy="-5" r="1.1"/><circle cx="-8.5" cy="-11" r="1.1"/><circle cx="-6" cy="-17" r="1.1"/></g>';
+}
+function izCiz(tur) {
+  const pati = '<ellipse cx="0" cy="3.5" rx="5.5" ry="4.5"/><circle cx="-6" cy="-3" r="2.4"/><circle cx="-2.2" cy="-6.5" r="2.4"/><circle cx="2.2" cy="-6.5" r="2.4"/><circle cx="6" cy="-3" r="2.4"/>';
+  const pence = '<path d="M0 0 L-7 -10 M0 0 L0 -12 M0 0 L7 -10 M0 0 L0 6"/>';
+  if (tur === 'pati') return '<g fill="#3b2a1a"><g transform="translate(48 108) rotate(-18)">' + pati + '</g><g transform="translate(76 117) rotate(12)">' + pati + '</g><g transform="translate(104 107) rotate(-10)">' + pati + '</g></g>';
+  if (tur === 'pence') return '<g stroke="#3b2a1a" stroke-width="2.6" stroke-linecap="round" fill="none"><g transform="translate(48 111) rotate(-14)">' + pence + '</g><g transform="translate(76 118) rotate(10)">' + pence + '</g><g transform="translate(104 110) rotate(-8)">' + pence + '</g></g>';
+  return '';
+}
+// Bir vakanın olay yeri resmi: pencere saati, raftaki resim çalınan yiyeceği, yerdeki izler suçlunun izini gösterir.
+function sahneCiz(ipuclari) {
+  const gece = ipuclari.saat === 'gece';
+  let cizim = '<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+  cizim += '<rect width="200" height="96" fill="' + (gece ? '#2a3563' : '#e3f1ff') + '"/><rect y="96" width="200" height="34" fill="' + (gece ? '#8a6c48' : '#d2a56c') + '"/>';
+  cizim += '<rect x="14" y="12" width="50" height="42" fill="' + (gece ? '#0e1430' : '#8fd0ff') + '" stroke="#fff" stroke-width="3"/>';
+  if (gece) cizim += '<circle cx="46" cy="27" r="8" fill="#f6e9a6"/><circle cx="49.5" cy="24.5" r="6.5" fill="#0e1430"/><g fill="#fff"><circle cx="24" cy="22" r="1.2"/><circle cx="31" cy="40" r="1.2"/><circle cx="54" cy="44" r="1"/></g>';
+  else cizim += '<circle cx="46" cy="28" r="8.5" fill="#ffc93c"/>';
+  cizim += '<line x1="39" y1="12" x2="39" y2="54" stroke="#fff" stroke-width="2"/>';
+  cizim += '<rect x="116" y="50" width="78" height="6" rx="1.5" fill="#8a5a2b"/><path d="M124 56 v12 M186 56 v12" stroke="#6d4520" stroke-width="3"/>';
+  cizim += '<g transform="translate(155 50)">' + yiyecekCiz(ipuclari.yiyecek) + '</g>' + izCiz(ipuclari.iz);
+  return cizim + '</svg>';
+}
+function hayvanCiz(id) {
+  let cizim = '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">';
+  if (id === 'kedi') cizim += '<polygon points="9,19 13,4 23,13" fill="#f0a03c"/><polygon points="39,19 35,4 25,13" fill="#f0a03c"/><circle cx="24" cy="27" r="16" fill="#f0a03c"/><circle cx="18" cy="25" r="2.6" fill="#1c2233"/><circle cx="30" cy="25" r="2.6" fill="#1c2233"/><polygon points="22,30 26,30 24,32.5" fill="#e0607a"/><path d="M8 30 l8 1 M8 35 l8 -1 M40 30 l-8 1 M40 35 l-8 -1" stroke="#7a4a12" stroke-width="1.1" stroke-linecap="round"/>';
+  else if (id === 'karga') cizim += '<polygon points="34,19 47,25 34,30" fill="#f2b632"/><circle cx="22" cy="25" r="16" fill="#2b2b33"/><circle cx="27" cy="20" r="4" fill="#fff"/><circle cx="28" cy="20" r="2" fill="#1c2233"/>';
+  else cizim += '<path d="M33 44 C52 34 48 6 34 7 C42 14 40 26 29 31 Z" fill="#9a5726"/><circle cx="12" cy="14" r="4.5" fill="#c47a3a"/><circle cx="27" cy="13" r="4.5" fill="#c47a3a"/><circle cx="20" cy="28" r="14" fill="#c47a3a"/><ellipse cx="20" cy="33" rx="8" ry="6" fill="#f0d2ac"/><circle cx="14.5" cy="25" r="2.4" fill="#1c2233"/><circle cx="25.5" cy="25" r="2.4" fill="#1c2233"/><circle cx="20" cy="30.5" r="1.6" fill="#5a3413"/>';
+  return cizim + '</svg>';
+}
+const ROBOT = '<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="24" width="38" height="32" rx="7" fill="#e6effb" stroke="#1a5fb4" stroke-width="2.5"/><circle cx="25" cy="38" r="4.5" fill="#1a5fb4"/><circle cx="41" cy="38" r="4.5" fill="#1a5fb4"/><rect x="25" y="47" width="16" height="3" rx="1.5" fill="#1a5fb4"/><ellipse cx="33" cy="24" rx="25" ry="4.5" fill="#6b4a2b"/><path d="M19 23 Q20 8 33 8 Q46 8 47 23 Z" fill="#8a6239"/><circle cx="56" cy="50" r="8" fill="#fff" fill-opacity=".7" stroke="#1c2233" stroke-width="3"/><line x1="61.5" y1="56" x2="68" y2="64" stroke="#1c2233" stroke-width="4" stroke-linecap="round"/></svg>';
+
+// ====================== 4. EKRAN ======================
+if (typeof document !== 'undefined') {
+  const KAYIT = 'veri-dedektifi';
+  let durum = { etiketler: {}, acik: null, akilAcik: false, sinav: null, sinavSecili: null };
+  try { durum.etiketler = JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch (hata) { /* kayıt yoksa boş başla */ }
+
+  const hayvanAdi = (id) => HAYVANLAR.find((hayvan) => hayvan.id === id).ad;
+  const ipucuAdi = (id) => IPUCLARI.find((ipucu) => ipucu.id === id);
+  const rozet = (id) => '<span class="rozet"><span class="resim">' + hayvanCiz(id) + '</span>' + hayvanAdi(id) + '</span>';
+  const ipucuTablosu = (ipuclari) => '<table class="ipuclari">' + IPUCLARI.map((ipucu) => '<tr><th>' + ipucu.ad + '</th><td>' + ipucu.degerler[ipuclari[ipucu.id]] + '</td></tr>').join('') + '</table>';
+  const kutu = (id) => document.getElementById(id);
+
+  const gorevler = [
+    ['İlk ihbar', 'Kantin müdürü tek not bıraktı: “Bir simit eksik.” Herkes sessizce bir şüpheli seçsin. Sonra ikili olun: hangi yeni bilgi fikrinizi değiştirirdi?', 'Ekibin ilk tahminini ve görmek istediği tek ipucunu kâğıda yazın.'],
+    ['Üç doğru örnek yetmez mi?', 'Boş dedektifle Büyük vakayı çözün, skoru yazın. Sonra yalnızca 1, 2 ve 3 numaralı dosyaları rehbere göre öğretip tekrar çözün. Sınamadan önce tahmin edin: skor artar mı?', 'İki skoru yan yana yazın. Dedektifin aklını açın: ilk sorusu hangi ipucu? Rehberde böyle bir kural var mı?'],
+    ['Eksik vardiya', 'Dedektifi temizleyin. Bu kez yalnızca gündüz dosyalarını öğretin; gece dosyalarını hiç açmayın. Büyük vakayı çözüp gece vakalarına tek tek bakın: kaçı doğru? Sonra bir gece dosyası ekleyip tekrar sınayın.', 'Ek dosyadan önce ve sonra gece vakalarında kaç doğru var?'],
+    ['Son karar: Suçlama mı, ek kanıt mı?', 'Şimdi kendi dedektifiniz görevde. İki ihbar için ekipçe tek karar verin. Zarfı açmadan önce nedeninizi ve isteyeceğiniz ek kanıtı yazın.', 'Zarf açılınca, kantin müdürüne dedektifin ne zaman durması gerektiğini söyleyen tek cümlelik bir kural bırakın.']
+  ];
+  let gorev = 0;
+  function atolyeCiz() {
+    const [baslik, eylem, urun] = gorevler[gorev];
+    kutu('brifing').innerHTML = '<p class="soluk">Görev ' + (gorev + 1) + '/' + gorevler.length + '</p><h2>' + baslik + '</h2><p>' + eylem + '</p><p><b>Kanıt defteri:</b> ' + urun + '</p>';
+    kutu('onceki').disabled = gorev === 0;
+    kutu('sonraki').disabled = gorev === gorevler.length - 1;
+    kutu('zarf').hidden = gorev !== gorevler.length - 1;
+  }
+  kutu('onceki').onclick = () => { gorev--; atolyeCiz(); };
+  kutu('sonraki').onclick = () => { gorev++; atolyeCiz(); };
+  kutu('oyForm').onsubmit = (olay) => {
+    olay.preventDefault();
+    kutu('kamera').textContent = 'Kurul kararınız: ' + kutu('kurulOyu').value + '. Kamera kaydı: İlk ihbarda karga bir simidi kapıp uçuyor. İkinci ihbarda sincap diğer simidi sürüklüyor. Üç ipucu da aynıydı, ama cevaplar farklı! Kamera olmasaydı hangi ihbarın kime ait olduğunu bilemezdiniz.';
+    kutu('kamera').hidden = false;
+    kutu('oyForm').hidden = true;
+  };
+  atolyeCiz();
+  function ciz() {
+    const agac = dedektifiEgit(durum.etiketler);
+    const ogretilen = Object.keys(durum.etiketler).length;
+    const yagmur = tahminEt(agac, vaka('yok', 'gunduz', 'simit'), 0);
+    kutu('zarfTahmin').textContent = agac ? 'Dedektifiniz iki ihbarda da aynı adı veriyor: ' + hayvanAdi(yagmur.etiket) + '. Bu, suçlamak için yeterli mi?' : 'Dedektif henüz eğitilmedi. Rehbere göre hangi şüphelileri eleyebilirsiniz?';
+
+    // --- vaka dosyaları ---
+    kutu('sayim').textContent = ARSIV.length + ' dosyadan ' + ogretilen + ' tanesi öğretildi.';
+    kutu('arsiv').innerHTML = ARSIV.map((ipuclari, sira) => {
+      const etiket = durum.etiketler[sira];
+      return '<button class="dosya' + (etiket ? ' ogretildi' : '') + (sira === durum.acik ? ' secili' : '') + '" data-dosya="' + sira + '"><span class="resim">' + sahneCiz(ipuclari) + '</span>' +
+        '<span class="ad">Dosya ' + (sira + 1) + '</span>' + (etiket ? '<span class="damga">' + hayvanCiz(etiket) + '</span>' : '') + '</button>';
+    }).join('');
+
+    // --- açık dosya ---
+    if (durum.acik === null) {
+      kutu('dosya').innerHTML = '<h2>Dosya seçin</h2><p>Soldan bir vaka dosyasına dokunun.</p>';
+    } else {
+      const ipuclari = ARSIV[durum.acik];
+      const tahmin = tahminEt(agac, ipuclari, durum.acik);
+      const etiket = durum.etiketler[durum.acik];
+      let tahminMetni = 'Dedektifin tahmini: ';
+      if (tahmin.rastgele) tahminMetni = 'Dedektif eğitilmedi, kör tahmin yapıyor: ';
+      else if (tahmin.gorulmedi) tahminMetni = 'Dedektif böyle bir vaka görmedi, emin değil: ';
+      kutu('dosya').innerHTML = '<h2>Dosya ' + (durum.acik + 1) + '</h2><div class="buyuk-sahne">' + sahneCiz(ipuclari) + '</div>' + ipucuTablosu(ipuclari) +
+        '<p>' + tahminMetni + rozet(tahmin.etiket) + '</p>' +
+        '<h3>' + (etiket ? 'Bu dosyayı şöyle öğrettiniz:' : 'Rehbere bakın: bunu kim yaptı?') + '</h3>' +
+        '<div class="secenekler">' + HAYVANLAR.map((hayvan) => '<button class="' + (etiket === hayvan.id ? 'secili' : '') + '" data-etiket="' + hayvan.id + '"><span class="resim">' + hayvanCiz(hayvan.id) + '</span>' + hayvan.ad + '</button>').join('') + '</div>' +
+        (etiket ? '<button class="kucuk" data-etiket="">Bu dosyayı eğitimden çıkar</button>' : '');
+    }
+
+    // --- dedektif ve rehber ---
+    kutu('dedektif').innerHTML = '<div class="satir"><span class="robot">' + ROBOT + '</span><div><h2 style="margin:0">Dedektif</h2><span class="soluk">' +
+      (ogretilen === 0 ? 'Henüz hiçbir şey bilmiyor.' : ogretilen + ' dosyadan öğrendi.') + '</span></div></div>' +
+      '<p style="margin-top:12px"><button id="akilDugme" style="width:100%">' + (durum.akilAcik ? 'Dedektifin aklını gizle' : 'Dedektifin aklını göster') + '</button></p>' +
+      '<p style="margin:0"><button class="ana" id="sinavDugme" style="width:100%">Büyük vakayı çöz</button></p>';
+    kutu('rehber').innerHTML = '<h3>Şüpheli rehberi</h3>' + HAYVANLAR.map((hayvan) => '<div class="rehber"><span class="resim">' + hayvanCiz(hayvan.id) + '</span><div><b>' + hayvan.ad + '</b><br>' +
+      hayvan.kesin + '<br><span class="soluk">' + hayvan.genellikle + ' (her zaman değil)</span></div></div>').join('');
+
+    // --- dedektifin aklı ---
+    kutu('akil').hidden = !durum.akilAcik;
+    if (durum.akilAcik) {
+      let icerik = '<h2>Dedektifin aklı</h2>';
+      if (!agac) icerik += '<p>Dedektifin aklı boş. Ona hiç dosya öğretilmedi.</p>';
+      else icerik += '<p>Dedektif bir vakaya bakarken yukarıdan aşağı bu soruları sorar. Bu kuralı kimse yazmadı; öğrettiğiniz ' + ogretilen + ' dosyadan kendisi çıkardı.</p><div class="agac">' + dugumCiz(agac) + '</div>';
+      kutu('akil').innerHTML = icerik;
+    }
+
+    // --- büyük vaka ---
+    kutu('sinav').hidden = !durum.sinav;
+    if (durum.sinav) {
+      const dogru = durum.sinav.filter((sonuc) => sonuc.dogru).length;
+      let icerik = '<h2>Büyük vaka</h2><div class="satir"><span class="buyuk-sayi">%' + Math.round(100 * dogru / durum.sinav.length) + '</span>' +
+        '<span>Bu ' + durum.sinav.length + ' sınav vakasında <b>' + dogru + ' doğru</b>.<br><span class="soluk">Her turda aynı vakalar sorulur. Tam puan, başka bir vakayı da çözeceğini göstermez. Bir vaka seçip kararını inceleyin.</span></span></div>';
+      if (durum.sinavSecili !== null) {
+        const sonuc = durum.sinav[durum.sinavSecili];
+        const adimlar = sonuc.tahmin.yol.map((adim) => ipucuAdi(adim.ipucu).ad + ': ' + ipucuAdi(adim.ipucu).degerler[adim.deger] + (adim.gorulmedi ? ' (bunu hiç görmedi; o düğümdeki çoğunluğa döndü)' : ''));
+        let karar = adimlar.join('  →  ');
+        if (sonuc.tahmin.rastgele) karar = 'Hiç eğitilmediği için kör tahmin seçti.';
+        else if (sonuc.tahmin.yaprakSayimi) {
+          const sayilar = Object.values(sonuc.tahmin.yaprakSayimi).filter(adet => adet > 0);
+          if (sayilar.length > 1) {
+            const esit = sayilar.filter(adet => adet === Math.max(...sayilar)).length > 1;
+            karar += (karar ? '. ' : '') + 'Aynı ipuçlarına farklı hayvan etiketleri verilmiş. Dedektif bu örnekleri ayıramadı. ' +
+              (esit ? 'En çok verilen etiketler eşit; bu tahmini destekleyen tek bir kazanan yok.' : 'Bu örneklerde en çok verilen etiketi seçti.');
+          } else if (!adimlar.length) karar = 'Öğrettiğiniz bütün dosyalarda aynı hayvan işaretli. Dedektif ipuçlarına bakmadan o hayvanı seçti.';
+        }
+        icerik += '<div class="ayrinti"><div class="buyuk-sahne">' + sahneCiz(sonuc.ipuclari) + '</div><div><h3>Vaka ' + (durum.sinavSecili + 1) + ' <span class="etiket ' + (sonuc.dogru ? 'dogru">Doğru bildi' : 'yanlis">Yanıldı') + '</span></h3>' +
+          ipucuTablosu(sonuc.ipuclari) + '<p>Dedektif: ' + rozet(sonuc.tahmin.etiket) + ' &nbsp; Gerçek suçlu: ' + rozet(sonuc.gercek) + '</p><p><b>Nasıl karar verdi:</b> ' + karar + '</p></div></div>';
+      }
+      icerik += '<div class="izgara genis">' + durum.sinav.map((sonuc, sira) => '<button class="dosya ' + (sonuc.dogru ? 'bildi' : 'yanildi') + (sira === durum.sinavSecili ? ' secili' : '') + '" data-sinav="' + sira + '"><span class="resim">' + sahneCiz(sonuc.ipuclari) + '</span>' +
+        '<span class="ad">' + (sonuc.dogru ? '✓' : '✗') + ' Vaka ' + (sira + 1) + '</span><span class="damga">' + hayvanCiz(sonuc.tahmin.etiket) + '</span></button>').join('') + '</div>';
+      kutu('sinav').innerHTML = icerik;
+    }
+  }
+
+  function dugumCiz(dugum) {
+    if (!dugum.ipucu) {
+      const karisik = HAYVANLAR.filter((hayvan) => dugum.sayim[hayvan.id] > 0);
+      const altYazi = karisik.length > 1 ? karisik.map((hayvan) => dugum.sayim[hayvan.id] + ' ' + hayvan.ad.toLowerCase()).join(', ') : dugum.adet + ' dosya';
+      return '<div class="yaprak"><span class="resim">' + hayvanCiz(dugum.etiket) + '</span><b>' + hayvanAdi(dugum.etiket) + '</b><span class="kucuk-yazi soluk">' + altYazi + '</span></div>';
+    }
+    const ipucu = ipucuAdi(dugum.ipucu);
+    return '<div class="dugum"><div class="soru">' + ipucu.ad + '?</div><div class="dallar">' +
+      Object.keys(dugum.dallar).map((deger) => '<div class="dal"><span class="deger">' + ipucu.degerler[deger] + '</span>' + dugumCiz(dugum.dallar[deger]) + '</div>').join('') + '</div></div>';
+  }
+
+  // Bir dosya öğretilince ya da çıkarılınca eski büyük vaka sonucu geçersiz olur.
+  function etiketle(etiket) {
+    if (etiket) durum.etiketler[durum.acik] = etiket; else delete durum.etiketler[durum.acik];
+    durum.sinav = null;
+    durum.sinavSecili = null;
+    try { localStorage.setItem(KAYIT, JSON.stringify(durum.etiketler)); } catch (hata) { /* kayıt kapalıysa yalnızca bu oturumda tutulur */ }
+  }
+
+  kutu('kantin').addEventListener('click', (olay) => {
+    const dugme = olay.target.closest('button');
+    if (!dugme) return;
+    if (dugme.dataset.dosya !== undefined) durum.acik = Number(dugme.dataset.dosya);
+    else if (dugme.dataset.etiket !== undefined) etiketle(dugme.dataset.etiket);
+    else if (dugme.dataset.sinav !== undefined) durum.sinavSecili = Number(dugme.dataset.sinav);
+    else if (dugme.id === 'akilDugme') durum.akilAcik = !durum.akilAcik;
+    else if (dugme.id === 'sinavDugme') { durum.sinav = buyukVakayiCoz(dedektifiEgit(durum.etiketler)); durum.sinavSecili = null; }
+    else if (dugme.id === 'sifirla') {
+      if (!confirm('Dedektifin öğrendiği her şey silinsin mi?')) return;
+      durum = { etiketler: {}, acik: null, akilAcik: false, sinav: null, sinavSecili: null };
+      try { localStorage.removeItem(KAYIT); } catch (hata) { /* yoksay */ }
+    } else return;
+    ciz();
+    if (dugme.id === 'sinavDugme') kutu('sinav').scrollIntoView({ behavior: 'smooth' });
+  });
+  ciz();
+}
+</script>
+<script>
+function cizgiAtolyesi(){
+  const el=id=>document.getElementById(id), N=64, L=N*N, mid=Math.floor(N/2);
+  const colors=["#f7f0dc","#23323a","#dc7746","#51a69c"],names=["Kâğıt","Mürekkep","Bakır","Turkuaz"];
+  const motifs=[["Kedi","Tavşan","Balık","Kelebek","Kaplumbağa","Ahtapot"],["Roket","Uçak","Yelkenli","Otobüs","Balon","Bisiklet"]];
+  const rgb=colors.map(s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)));
+  // Rasterize the training artwork at model resolution, rather than enlarging old sprites.
+  function example(group,variant,width,dy,swap){
+    const c=document.createElement("canvas");c.width=c.height=N;
+    const g=c.getContext("2d");g.fillStyle=colors[0];g.fillRect(0,0,N,N);
+    g.scale(N/64,N/64);g.translate(32,dy);g.scale(width,1);g.translate(-32,0);
+    const body=swap?3:2,trim=5-body;
+    function shape(d,color,outline=0){const path=new Path2D(d);g.fillStyle=colors[color];g.fill(path);if(outline){g.strokeStyle=colors[1];g.lineWidth=outline;g.lineJoin="round";g.stroke(path);}}
+    function oval(x,y,rx,ry,color){g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);g.fillStyle=colors[color];g.fill();}
+    if(group===0&&variant<2){
+      shape("M19 60 Q17 40 32 39 Q47 40 45 60 Z",body,1.5);
+      shape(variant?"M12 32 Q8 21 13 3 Q21 1 24 25 Q32 21 40 25 Q43 1 51 3 Q56 21 52 32 Q55 49 32 52 Q9 49 12 32Z":"M10 36 L7 6 L23 20 Q32 17 41 20 L57 6 L54 36 L57 39 Q42 44 32 52 Q22 44 7 39Z",body,2);
+      for(const side of [0,1]){g.save();if(side){g.translate(64,0);g.scale(-1,1);}
+        shape(variant?"M15 8 Q19 10 21 23 L16 25Z":"M11 12 L20 21 L13 24Z",trim);
+        shape("M11 38 Q19 33 27 39 L32 41 L32 49 Q22 43 11 38Z",0);
+        oval(22,32,2.3,2.9,1);oval(21.5,31,0.8,0.8,0);
+        shape("M13 36 L4 34 L13 37Z M14 39 L5 41 L15 40Z",1);g.restore();}
+      shape("M28 39 Q32 37 36 39 L32 43Z",1);
+    }else if(group===0&&variant===2){
+      shape("M17 31 L4 20 L5 44 L18 36 Q35 55 59 32 Q42 10 17 29Z",body,2);
+      shape("M25 23 L33 13 L41 23Z M25 40 L34 50 L39 42Z",trim,1);
+      oval(48,30,3,3,1);oval(49,29,1,1,0);shape("M37 24 Q45 32 37 40 Q41 31 37 24Z",1);
+    }else if(group===0&&variant===3){
+      for(const side of [0,1]){g.save();if(side){g.translate(64,0);g.scale(-1,1);}
+        shape("M31 32 Q19 7 5 9 Q1 26 20 34 Q4 36 12 52 Q25 59 31 37Z",body,2);
+        oval(15,21,5,6,trim);oval(20,45,4,4,trim);shape("M31 26 L24 13 L30 20Z",1);g.restore();}
+      oval(32,34,2.6,12,1);
+    }else if(group===0&&variant===4){
+      oval(19,44,5,6,1);oval(41,44,5,6,1);oval(52,32,8,6,trim);oval(55,30,1.5,1.5,1);
+      shape("M4 40 L10 35 Q14 12 32 16 Q47 17 50 39 Q27 47 4 40Z",body,2);
+      shape("M21 26 L30 21 L38 26 L36 34 L26 36 L20 32Z",trim,1);
+    }else if(group===0){
+      for(let j=0;j<8;j++){const x=14+5*j,offset=(j%2?1:-1)*4;
+        shape(`M${x} 35 q-3 10 ${offset} 15 q2 4 -3 6 q8 1 8 -6 l-1 -15Z`,trim,1);}
+      oval(32,28,18,19,1);oval(32,28,16.5,17.5,body);
+      for(const x of [25,39]){oval(x,30,3,4,0);oval(x,31,1.6,2,1);}
+    }else if(group===2){
+      if(variant===0){
+        shape("M29 44 H35 V60 H29Z",1);
+        shape("M32 5 L49 27 L42 27 L54 46 L10 46 L22 27 L15 27Z",body,1.5);
+      }else if(variant===1){
+        shape("M31 30 H33 V58 H31Z",1);shape("M33 46 Q46 42 47 32 Q36 35 33 46Z",trim);
+        for(let a=0;a<6;a++){const t=a*Math.PI/3-Math.PI/2;oval(32+9*Math.cos(t),22+9*Math.sin(t),5.4,5.4,body);}
+        oval(32,22,6,6,trim);oval(32,22,2.5,2.5,0);
+      }else if(variant===2){
+        shape("M12 32 H52 V56 H12Z",body,2);
+        shape("M7 33 L32 9 L57 33Z",trim,2);
+        shape("M27 44 H37 V56 H27Z",1);
+        shape("M16 36 h9 v8 h-9Z M39 36 h9 v8 h-9Z",0);
+      }else if(variant===3){
+        shape("M26 34 Q24 52 28 57 H36 Q40 52 38 34Z",trim,1.5);
+        shape("M8 34 Q8 12 32 12 Q56 12 56 34Z",body,2);
+        for(const [x,y,r] of [[20,24,3],[34,19,3.4],[46,26,2.6]])oval(x,y,r,r,0);
+      }else if(variant===4){
+        shape("M27 58 V14 Q27 8 32 8 Q37 8 37 14 V58Z",body,2);
+        shape("M14 42 V30 Q14 24 19 24 Q24 24 24 30 V33 H20 V42Z",body,1.5);
+        shape("M50 48 V36 Q50 30 45 30 Q40 30 40 36 V38 H44 V48Z",body,1.5);
+      }else if(variant===5){
+        shape("M32 5 L39.5 23 L58 24 L43.5 37 L48 56 L32 45 L16 56 L20.5 37 L6 24 L24.5 23Z",body,2);
+        oval(32,32,4,4,trim);
+      }else if(variant===6){
+        shape("M8 32 Q32 5 56 32 Q50 27 44 32 Q38 27 32 32 Q26 27 20 32 Q14 27 8 32Z",body,2);
+        shape("M31 32 H33 V53 Q33 58 37 58 Q41 58 41 54 V52 H43 V54 Q43 60 37 60 Q31 60 31 54Z",1);
+        oval(32,8,2,2,1);
+      }else if(variant===7){
+        shape("M32 55 C8 41 7 23 18 15 C26 9 32 15 32 23 C32 15 38 9 46 15 C57 23 56 41 32 55Z",body,2);
+      }else if(variant===8){
+        shape("M12 46 L13 18 L24 32 L32 13 L40 32 L51 18 L52 46Z",body,2);
+        shape("M12 50 H52 V57 H12Z",body,1.5);
+        for(const [x,y] of [[13,16],[32,11],[51,16]])oval(x,y,2.2,2.2,trim);
+      }else{
+        shape("M22 34 L32 58 L42 34Z",trim,2);
+        oval(32,28,10,9,body);oval(32,15,7,6.5,body);
+        oval(29,14,1.3,1.3,1);oval(35,27,1.3,1.3,1);oval(31,31,1.1,1.1,0);
+      }
+    }else if(variant===0){
+      shape("M21 34 L11 44 L8 55 L22 50 L42 50 L56 55 L53 44 L43 34Z",body,2);
+      shape("M27 48 Q25 57 32 62 Q39 57 37 48Z",trim,1);
+      shape("M32 3 Q46 16 42 43 L39 50 L25 50 L22 43 Q18 16 32 3Z",body,2);
+      shape("M25 15 Q32 12 39 15 L32 4Z",trim);
+      oval(32,27,6.5,7,1);oval(32,27,4.7,5.2,trim);oval(30.5,25,1.4,1.4,0);
+      shape("M24 42 H40 L39 45 H25Z",1);oval(27,38,1,1,0);oval(37,38,1,1,0);
+    }else if(variant===1){
+      shape("M32 3 Q35 6 35 13 L36 26 L59 40 L59 45 L36 37 L35 48 L43 55 L42 58 L32 54 L22 58 L21 55 L29 48 L28 37 L5 45 L5 40 L28 26 L29 13 Q29 6 32 3Z",body,2);
+      oval(32,19,2,6,trim);
+    }else if(variant===2){
+      shape("M31 6 H33 V46 H31Z",1);shape("M29 9 L29 39 L7 39Z",body,1.5);shape("M35 15 Q47 23 53 37 L35 37Z",trim,1.5);
+      shape("M5 44 L59 42 L49 53 H17Z",body,2);oval(40,47,2,2,0);
+    }else if(variant===3){
+      shape("M6 42 V23 Q6 16 13 16 H51 Q57 16 58 23 L60 43 L55 46 H9Z",body,2);
+      for(let x=10;x<52;x+=9)shape(`M${x} 21 h7 v11 h-7Z`,trim,1);
+      shape("M9 36 H57 V38 H9Z",0);for(const x of [17,49]){oval(x,46,6,6,1);oval(x,46,2.5,2.5,0);}
+    }else if(variant===4){
+      shape("M29 45 C9 31 9 5 32 4 C55 5 55 31 35 45Z",body,2);
+      shape("M31 6 Q18 21 31 42 Q26 21 33 6Z",trim);shape("M27 43 L30 53 H34 L37 43 L35 44 L33 51 H31 L29 44Z",1);
+      shape("M26 52 H38 L37 59 H27Z",trim,1);
+    }else{
+      for(const x of [15,49]){oval(x,43,12,12,1);oval(x,43,9,9,0);oval(x,43,2,2,1);}
+      shape("M15 43 L24 25 L34 43Z M24 25 L44 24 L34 43Z M49 43 L42 18 H49 M24 25 L22 20 H17",body,2);
+    }
+    const pixels=g.getImageData(0,0,N,N).data;
+    return Uint8Array.from({length:L},(_,i)=>{
+      let best=0,min=Infinity;
+      rgb.forEach(([r,g,b],v)=>{const d=(pixels[4*i]-r)**2+(pixels[4*i+1]-g)**2+(pixels[4*i+2]-b)**2;if(d<min){min=d;best=v;}});
+      return best;
+    });
+  }
+  function examples(group,variant){
+    const data=[];
+    for(const width of [.94,1,1.06])for(const dy of [0,1])for(const swap of [false,true])
+      data.push(example(group,variant,width,dy,swap));
+    return data;
+  }
+  // The opposite side of the same row is also a useful cue in front-view pixel art.
+  const neighbours=Array.from({length:L},(_,i)=>[i%N?i-1:-1,i>=N?i-N:-1,i%N<N-1?i+1:-1,i<L-N?i+N:-1,
+    i+N-1-2*(i%N),i>=N&&i%N?i-N-1:-1,i>=N&&i%N<N-1?i-N+1:-1]);
+  function learn(samples){
+    return neighbours.map((around,i)=>{
+      const contexts=new Map();
+      for(const sample of samples){
+        const key=around.map(j=>j<0?4:sample[j]).join("");
+        if(!contexts.has(key))contexts.set(key,[0,0,0,0]);
+        contexts.get(key)[sample[i]]++;
+      }return [...contexts];
+    });
+  }
+  function chances(model,grid,i,view){
+    let index=i;
+    if(view){
+      const x=Math.round(view.x+(i%N)*view.sx),y=Math.round(view.y+Math.floor(i/N)*view.sy);
+      if(x<0||x>=N||y<0||y>=N)return [1,0,0,0];
+      index=y*N+x;
+    }
+    const p=[0,0,0,0];
+    for(const [key,counts] of model[index]){
+      let distance=0;
+      neighbours[i].forEach((j,n)=>{
+        // The absolute canvas mirror is not the object's mirror after alignment.
+        if(view&&n===4)return;
+        const k=view?.sx<0?[2,1,0,3,4,6,5][n]:n;
+        if(j>=0&&grid[j]>=0&&grid[j]!==Number(key[k]))distance++;
+      });
+      const weight=0.035**distance;
+      counts.forEach((count,c)=>p[c]+=count*weight);
+    }
+    const sum=p.reduce((a,b)=>a+b);return p.map(v=>v/sum);
+  }
+  const S=32,flip=i=>i+S-1-2*(i%S);
+  function outline(points){
+    if(!points.length)return null;
+    let x0=N,y0=N,x1=0,y1=0;
+    for(const i of points){const x=i%N,y=Math.floor(i/N);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+    const w=x1-x0,h=y1-y0,scale=(S-3)/Math.max(1,w,h),unique=new Set();
+    for(const i of points){
+      const x=Math.round((S-1)/2+(i%N-x0-w/2)*scale),y=Math.round((S-1)/2+(Math.floor(i/N)-y0-h/2)*scale);
+      unique.add(y*S+x);
+    }
+    // A two-pass Manhattan distance field tolerates gaps and small freehand deviations.
+    const dist=new Uint8Array(S*S).fill(2*S);
+    for(const i of unique)dist[i]=0;
+    for(let i=0;i<dist.length;i++)dist[i]=Math.min(dist[i],i%S?dist[i-1]+1:2*S,i>=S?dist[i-S]+1:2*S);
+    for(let i=dist.length-1;i>=0;i--)dist[i]=Math.min(dist[i],i%S<S-1?dist[i+1]+1:2*S,i+S<dist.length?dist[i+S]+1:2*S);
+    return {points:[...unique],dist,x0,y0,w,h};
+  }
+  function gap(a,b,mirror){
+    let sum=0;for(const i of a.points)sum+=b.dist[mirror?flip(i):i];return sum/a.points.length;
+  }
+  function match(query,page){
+    let cost=Infinity,view=null;
+    if(query)for(const ref of page.outlines)for(const mirror of [false,true]){
+      const score=(gap(query,ref,mirror)+gap(ref,query,mirror))/2;
+      if(score>=cost)continue;
+      cost=score;view=null;
+      if(query.w>=8&&query.h>=8&&score<1.8){
+        const sx=ref.w/query.w*(mirror?-1:1),sy=ref.h/query.h;
+        view={sx,sy,x:ref.x0+(mirror?ref.w:0)-query.x0*sx,y:ref.y0-query.y0*sy};
+      }
+    }
+    return {page,cost,view};
+  }
+  const books=motifs.map((labels,g)=>labels.map((label,v)=>{
+    const samples=examples(g,v);
+    const outlines=[0,4,8].map(n=>outline(Array.from({length:L},(_,i)=>i).filter(i=>samples[n][i]===1)));
+    return {label,samples,outlines,model:null};
+  }));
+  const extraBook=["Ağaç","Çiçek","Ev","Mantar","Kaktüs","Yıldız","Şemsiye","Kalp","Taç","Dondurma"].map((label,v)=>{
+    const samples=examples(2,v);
+    const outlines=[0,4,8].map(n=>outline(Array.from({length:L},(_,i)=>i).filter(i=>samples[n][i]===1)));
+    return {label,samples,outlines,model:null};
+  });
+  const allBooks=books.concat([extraBook]);
+  const DEFTER=["Hayvan defteri","Araç defteri","Diğer defteri"];
+  let models,rank=0,selected,views;
+  // One shared draw per location, also reused after rewind and manual interventions.
+  let rand=7841;
+  const rolls=Array.from({length:L},()=>{rand=(Math.imul(1664525,rand)+1013904223)>>>0;return rand/4294967296;});
+  const pen=new Int8Array(L).fill(-1),outsAll=[el("animalPrint"),el("vehiclePrint"),el("customPrint")];
+  let outs=outsAll.slice(0,2);
+  const LABELS=["Hayvan","Araç","Senin"];
+  let mineSel=new Set(),minePages=[],mineOn=false;
+  let grids,order,at,timer=null,cursor=mid*N+mid,drag=null,last=-1;
+  const tile=document.createElement("canvas");tile.width=tile.height=N;
+  const tileContext=tile.getContext("2d"),bitmap=tileContext.createImageData(N,N);
+  bitmap.data.fill(255);
+  function paint(canvas,grid,highlight=-1,guides=false){
+    const g=canvas.getContext("2d"),s=canvas.width/N;
+    for(let i=0;i<L;i++){
+      const color=rgb[Math.max(0,grid[i])],j=4*i;
+      bitmap.data[j]=color[0];bitmap.data[j+1]=color[1];bitmap.data[j+2]=color[2];
+    }
+    tileContext.putImageData(bitmap,0,0);g.imageSmoothingEnabled=false;g.drawImage(tile,0,0,canvas.width,canvas.height);
+    if(guides){
+      g.beginPath();for(let i=0;i<N;i+=4){const a=i*s+.5;g.moveTo(a,0);g.lineTo(a,canvas.height);g.moveTo(0,a);g.lineTo(canvas.width,a);}
+      g.strokeStyle="#c8c7b6";g.lineWidth=1;g.stroke();
+    }
+    if(highlight>=0){g.strokeStyle="#b87900";g.lineWidth=2;g.strokeRect(highlight%N*s+1,Math.floor(highlight/N)*s+1,s-2,s-2);}
+  }
+  function stop(){clearInterval(timer);timer=null;}
+  function reset(){
+    stop();at=0;
+    const drawn=[];order=[];
+    for(let i=0;i<L;i++)(pen[i]<0?order:drawn).push(i);
+    const query=outline(drawn);
+    const picks=books.map(book=>book.map(page=>match(query,page)).sort((a,b)=>a.cost-b.cost)[rank]);
+    selected=picks.map(p=>p.page);views=picks.map(p=>p.view);
+    models=selected.map(page=>page.model??(page.model=learn(page.samples)));
+    outs=mineOn?outsAll:outsAll.slice(0,2);
+    if(mineOn){
+      const pick=minePages.map(page=>match(query,page)).sort((a,b)=>a.cost-b.cost)[0];
+      selected.push(pick.page);views.push(pick.view);models.push(pick.page.model??(pick.page.model=learn(pick.page.samples)));
+      el("mineDurum").textContent="Arşivindeki "+minePages.length+" şekil arasından çizgine en çok benzeyeni seçti: "+pick.page.label+" — yalnızca onun örnekleriyle çiziyor.";
+    }
+    grids=models.map(()=>pen.slice());render();
+  }
+  function render(){
+    const started=pen.some(v=>v>=0),done=at===order.length,i=order[at];
+    paint(el("sketch"),pen,document.activeElement===el("sketch")?cursor:-1,true);
+    outs.forEach((c,n)=>paint(c,grids[n],started&&!done?i:-1));
+    el("drawStatus").textContent=!started?"Kâğıda dokun veya V çiz düğmesine bas.":done?`Yorum ${rank+1}: ${selected.map(p=>p.label).join(" / ")}. Aynı çizginin başka neye dönüşebileceğini dene.`:at===0?`Hazır. ${models.length} model de senin çizgini aynen koruyacak.`:`${at} / ${order.length} piksel üretildi.`;
+    el("trainMine").disabled=!mineSel.size||!started;
+    el("reinterpret").disabled=!started||!order.length;
+    el("takeover").textContent=timer?"Duraklat":at>0&&!done?"Devam et →":"Çizgimi devral →";
+    el("takeover").disabled=!started||done;el("stepPixel").disabled=!started||done;el("replay").disabled=!at;
+    for(const b of el("override").children)b.disabled=!started||done;
+    el("pixelInfo").textContent=started&&!done?models.map((m,n)=>LABELS[n]+": "+chances(m,grids[n],i,views[n]).map((p,c)=>p>=.005?`${names[c]} %${Math.round(p*100)}`:"").filter(Boolean).join(", ")).join(" · "):"Yeni bir hamle için çizimle başla.";
+  }
+  function advance(forced){
+    if(at>=order.length)return;
+    const i=order[at++];
+    grids.forEach((grid,n)=>{
+      const p=chances(models[n],grid,i,views[n]);let v=0,r=rolls[i];while(v<3&&r>=p[v])r-=p[v++];
+      grid[i]=forced??v;
+    });
+    if(at===order.length)stop();
+  }
+  function edited(){rank=0;reset();}
+  function preset(){pen.fill(-1);for(let d=-5;d<=5;d++){const i=(mid-Math.abs(d))*N+mid+d;pen[i]=pen[i+N]=1;}edited();}
+  const rubber=el("rubber");
+  function setEraser(on){rubber.setAttribute("aria-pressed",on);rubber.textContent=on?"Silgi açık · kaleme dön":"Silgi";}
+  rubber.onclick=()=>setEraser(rubber.getAttribute("aria-pressed")!=="true");
+  el("preset").onclick=()=>{setEraser(false);preset();};el("erase").onclick=()=>{setEraser(false);pen.fill(-1);edited();};
+  el("zoomArt").onclick=()=>{const large=el("artBench").classList.toggle("large");el("zoomArt").setAttribute("aria-pressed",large);el("zoomArt").textContent=large?"Normal görünüme dön":"Tuvalleri büyüt";};
+  el("replay").onclick=reset;el("stepPixel").onclick=()=>{stop();advance();render();};
+  function play(){timer=setInterval(()=>{for(let n=0;n<N;n++)advance();render();},40);render();}
+  el("takeover").onclick=()=>{if(timer){stop();render();}else play();};
+  el("reinterpret").onclick=()=>{rank=(rank+1)%motifs[0].length;reset();play();};
+  names.forEach((name,c)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>{stop();advance(c);render();};el("override").append(b);});
+  const sketch=el("sketch");
+  function cell(e){const r=sketch.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*N/r.width),y=Math.floor((e.clientY-r.top)*N/r.height);return x>=0&&y>=0&&x<N&&y<N?y*N+x:-1;}
+  function mark(i){
+    if(i<0){last=-1;return;}const a=last<0?i:last,x=a%N,y=Math.floor(a/N),dx=i%N-x,dy=Math.floor(i/N)-y,steps=Math.max(1,Math.abs(dx),Math.abs(dy));
+    for(let n=1;n<=steps;n++)pen[Math.round(y+dy*n/steps)*N+Math.round(x+dx*n/steps)]=drag;
+    last=cursor=i;edited();
+  }
+  sketch.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;const i=cell(e);if(i<0)return;sketch.setPointerCapture(e.pointerId);drag=rubber.getAttribute("aria-pressed")==="true"?-1:1;last=-1;mark(i);};
+  sketch.onpointermove=e=>{if(e.isPrimary&&drag!==null)mark(cell(e));};sketch.onlostpointercapture=()=>{drag=null;last=-1;};
+  sketch.onkeydown=e=>{const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];if(dir){e.preventDefault();cursor=Math.max(0,Math.min(L-1,cursor+dir));render();}else if(e.key===" "){e.preventDefault();pen[cursor]=pen[cursor]<0?1:-1;edited();}};
+  sketch.onfocus=sketch.onblur=()=>render();
+  books.forEach((book,n)=>{for(const page of book){const c=document.createElement("canvas");c.width=c.height=N;c.setAttribute("role","img");c.setAttribute("aria-label",page.label);c.title=page.label;paint(c,page.samples[4]);el(n?"vehicleSamples":"animalSamples").append(c);}});
+  allBooks.forEach((book,g)=>book.forEach((page,v)=>{
+    const d=document.createElement("button");d.className="pick";d.dataset.k=g+"-"+v;
+    const c=document.createElement("canvas");c.width=c.height=N;c.setAttribute("aria-hidden","true");paint(c,page.samples[4]);
+    d.append(c);d.insertAdjacentHTML("beforeend","<b>"+page.label+"</b><small>"+DEFTER[g]+"</small>");
+    d.onclick=()=>{const k=d.dataset.k;mineSel.has(k)?mineSel.delete(k):mineSel.add(k);d.classList.toggle("secili",mineSel.has(k));render();};
+    el("pickGrid").append(d);}));
+  el("trainMine").onclick=()=>{
+    minePages=allBooks.flatMap((book,g)=>book.filter((_,v)=>mineSel.has(g+"-"+v)));
+    mineOn=true;stop();reset();play();};
+  paint(el("customPrint"),pen);
+  preset();return ()=>{stop();render();};
+}
+let cizgiyiDuraklat;
+function oyunuGoster(){
+  const h=location.hash;
+  const drawing=["#cizgimi-devral","#eksik-kare"].includes(h);
+  document.getElementById("kantin").hidden=drawing;
+  document.getElementById("cizgimi-devral").hidden=!drawing;
+  document.getElementById("kantinStili").media=drawing?"not all":"all";
+  document.getElementById("cizgiStili").media=drawing?"all":"not all";
+  document.title=drawing?"Çizgimi Devral · Veri Dedektifi":"Veri Dedektifi";
+  if(drawing&&!cizgiyiDuraklat)cizgiyiDuraklat=cizgiAtolyesi();
+  if(!drawing&&cizgiyiDuraklat)cizgiyiDuraklat();
+  const aktif=drawing?'cizgimi':'kantin';
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('aktif',a.dataset.nav===aktif));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', oyunuGoster);
+let perdeZoom=1;
+document.addEventListener('click',e=>{
+  const z=e.target.closest('[data-zoom]');if(!z)return;
+  perdeZoom=Math.max(.7,Math.min(1.8,Math.round((perdeZoom+.1*Number(z.dataset.zoom))*10)/10));
+  document.body.style.zoom=perdeZoom;
+  document.querySelectorAll('.zoomPct').forEach(s=>s.textContent='%'+Math.round(perdeZoom*100));
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea'))return;
+  const h={1:'#kantin',2:'#cizgimi-devral'}[e.key];
+  if(h&&location.hash!==h)location.hash=h;
+});
+oyunuGoster();
+</script>
+</body>
+</html>
