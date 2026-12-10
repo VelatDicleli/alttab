@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Yapay Zekâ Atölyeleri</title>
 <style>
 *{box-sizing:border-box}
@@ -21,6 +22,24 @@ p{margin:5px 0 12px}
 .kart .alt{font:700 .84rem "Trebuchet MS",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b6154}
 .kart ul{margin:6px 0 0;padding-left:20px}
 .dip{color:#8a8272;font-size:.85rem;margin-top:26px}
+
+
+/* Mobil ve geçiş iyileştirmeleri */
+@keyframes kartGiris{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+main{animation:kartGiris .22s ease-out}
+.kart{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;animation:kartGiris .32s ease-out both}
+.kart:nth-child(2){animation-delay:.05s}.kart:nth-child(3){animation-delay:.1s}
+.kart:hover{transform:translateY(-3px);box-shadow:0 5px 0 rgba(43,33,24,.1)}
+.kart:active{transform:translateY(0);box-shadow:none}
+@media(max-width:760px){
+ main{padding:14px 12px 36px}
+ h1{font-size:clamp(38px,13vw,54px)}
+ .kart{padding:17px 16px}
+ .kart h2{font-size:1.28rem}
+ .kart ul{padding-left:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
 </style>
 </head>
 <body>
