@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Kelime Tahmin Oyunu</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f3e8;--ink:#2b2118;--rule:#b9b09b;--tik:#b5372c;--duz:#2e7d52;--mavi:#2c5d8a;--accent:#e4dcc4}
+body{margin:0;color:var(--ink);font:17px/1.5 Georgia,serif;background:var(--paper)}
+main{max-width:1060px;margin:auto;padding:18px clamp(14px,4vw,54px) 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px double var(--ink);padding-bottom:10px;flex-wrap:wrap}
+h1{font:normal clamp(40px,7vw,74px)/1 Georgia,serif;letter-spacing:-.05em;margin:20px 0 5px}
+h2,p{margin:5px 0 12px}h2{font-size:1.3rem}
+h3{margin:0 0 8px;font:700 .85rem "Trebuchet MS",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b6154}
+.tag,small,button,.krow span,.tok,.rozet,.basamak b{font:700 .84rem/1.4 "Trebuchet MS",sans-serif}
+.tag{text-transform:uppercase;letter-spacing:.12em;color:var(--tik)}
+.navlar{display:flex;gap:6px}
+.navlar a{font:700 .95rem "Trebuchet MS",sans-serif;border:1.5px solid var(--ink);border-radius:999px;padding:8px 17px;text-decoration:none;color:var(--ink)}
+.navlar a:hover{background:var(--accent)}.navlar a.aktif{background:var(--ink);color:var(--paper)}
+.zoom{display:flex;gap:6px;align-items:center}
+.zoom button{border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);padding:8px 14px;cursor:pointer;font:700 .95rem "Trebuchet MS",sans-serif}
+.zoom span{min-width:44px;text-align:center}
+button{border:1px solid var(--ink);border-radius:5px;background:var(--paper);color:inherit;padding:9px 12px;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.ana,button.secili{background:var(--ink);color:var(--paper)}
+button.ana:hover:not(:disabled),button.secili:hover:not(:disabled){background:#4a3f33}
+section{border:1px solid var(--rule);background:#fffdf6;margin:18px 0;padding:16px 18px;border-top:4px solid var(--ink)}
+.secUst{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.secUst h2{margin:0}
+.ustBtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dip{color:#6f675c;font-size:.85rem}
+.satir{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.satir>b,.satirEtiket{font:700 .78rem "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#6b6154;min-width:120px}
+.tema{display:flex;flex-direction:column;align-items:flex-start;min-width:132px;text-align:left}
+.tema i{font:600 .72rem "Trebuchet MS",sans-serif;font-style:normal;opacity:.7}
+input[type=text]{font:16px/1.4 Georgia,serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink)}
+.kendiEkle{display:flex;gap:8px;flex-wrap:wrap}
+.kendiEkle input{flex:1;min-width:220px}
+.kendi{display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--rule);padding:5px 4px}
+.kendi .metin{flex:1}
+.kendi button{padding:4px 10px}
+.durum{border-left:3px solid var(--ink);padding-left:10px;margin:12px 0 0}
+#kitapUyari{color:var(--tik);font:700 .85rem "Trebuchet MS",sans-serif;min-height:1.2em;margin:4px 0 0}
+.ikili{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.ikili{grid-template-columns:minmax(0,1fr)}}
+.kart{border:1px solid var(--rule);padding:12px;background:#fffdf6}
+.kart.koyu{border-color:var(--ink);background:#fdfaf1}
+.toklar{display:flex;flex-wrap:wrap;gap:6px;min-height:42px;align-items:center;padding:8px;border:1px dashed var(--rule);background:#fffdf6;margin:8px 0}
+.tok{padding:3px 10px;border-radius:999px;border:1px solid var(--rule);background:#fff;transition:background .15s,color .15s,border-color .15s}
+.tok.ozel{color:#6f675c}
+.tok.baglam{border:2px solid var(--mavi);background:#e3ecf5;color:var(--mavi)}
+.tok.sonraki{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#animYazi{min-height:1.6em}
+.krow{display:flex;align-items:center;gap:8px;padding:3px 4px;font-size:.95rem;border-radius:4px}
+.krow b{width:170px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbar{height:12px;border-radius:2px;min-width:3px;background:var(--mavi)}
+.krow span{color:#6b6154;font-size:.8rem;margin-left:auto;white-space:nowrap}
+.krow.tikla{cursor:pointer}.krow.tikla:hover{background:var(--accent)}
+.cipler{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cipler button{padding:4px 11px;border-radius:999px}
+.telefon{border:2px solid var(--ink);border-radius:22px;padding:14px;background:#fff}
+.telefon input{width:100%;font-size:1.1rem}
+.oneriler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#efece2}
+.oneriler button{border:0;border-right:1px solid var(--rule);border-radius:0;background:transparent;padding:12px 6px;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oneriler button:last-child{border-right:0}
+.oneriler button:first-child{color:var(--mavi)}
+#bilinmeyen{color:var(--tik);font-size:.92rem;min-height:1.3em;margin-top:8px}
+.merdiven{display:flex;flex-direction:column;gap:6px}
+.basamak{border:1px solid var(--rule);border-radius:5px;padding:7px 10px;font-size:.92rem;background:#fffdf6}
+.basamak b{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em}
+.basamak.kullan{border:2px solid var(--mavi);background:#e3ecf5}
+.basamak.yok{color:var(--tik);border-color:#db9a90}
+.basamak.pas{opacity:.45}
+.uretimler{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.uretim{border:1px solid var(--rule);background:#fffdf6;padding:10px 12px}
+.uretim .cumle{font-size:1.12rem}
+.uretim .yeni{color:var(--mavi);font-weight:700}
+.rozet{display:inline-block;padding:2px 8px;border-radius:3px;margin:6px 6px 0 0;font-size:.74rem;letter-spacing:.05em;background:#efece2;color:#6b6154}
+.rozet.ezber{background:var(--tik);color:#fff}
+.rozet.yeniC{background:var(--duz);color:#fff}
+.rozet.dongu{background:var(--ink);color:var(--paper)}
+#yarisKart{border:1px solid var(--ink);background:#fdfaf1;padding:16px;margin-top:14px}
+#yarisSoru{font-size:1.35rem;margin:6px 0 14px}
+.bosluk{display:inline-block;min-width:90px;border-bottom:3px solid var(--ink);text-align:center;color:#6f675c}
+.secenekler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.secenekler button{padding:12px 8px;font-size:1rem}
+.secenekler button:disabled{opacity:1;cursor:default}
+.secenekler button.dogru{background:var(--duz);border-color:var(--duz);color:#fff}
+.secenekler button.yanlis{background:#f7dfd9;border-color:var(--tik);color:var(--tik)}
+.secenekler .etk{display:block;font-size:.72rem;opacity:.9;margin-top:2px}
+.skor{display:flex;gap:16px;font:700 1rem "Trebuchet MS",sans-serif}
+#yarisAciklama{margin-top:12px;min-height:1.4em}
+#yarisNot{border-left:3px solid var(--tik);padding-left:10px;color:#5c5546;min-height:1.4em;font-size:.95rem}
+.sinavBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sonucKutu{border:1px solid var(--ink);background:#fdf6e3;padding:14px 16px;margin-top:12px}
+#sinaSonuc:empty{display:none}
+details{margin:12px 0 0}summary{cursor:pointer;font:700 .9rem "Trebuchet MS",sans-serif}
+table.defter{width:100%;border-collapse:collapse;font-size:.92rem}
+.defter th,.defter td{border-bottom:1px dashed var(--rule);padding:5px 8px;text-align:left}
+.defter th{font:700 .74rem "Trebuchet MS",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b6154}
+.grafik{margin-top:16px}
+.grafikIc{display:flex;align-items:flex-end;gap:12px;height:150px;border-bottom:1px solid var(--ink);padding:0 4px;overflow-x:auto}
+.gsut{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:40px}
+.gsut .ciftler{display:flex;align-items:flex-end;gap:3px;height:124px}
+.gsut i{display:block;width:15px;background:var(--mavi)}
+.gsut i.uc,.lejant i.uc{background:#9db7d1}
+.lejant{display:flex;gap:14px;margin-top:6px}
+.lejant i{display:inline-block;width:11px;height:11px;background:var(--mavi);margin-right:4px;vertical-align:-1px}
+textarea{width:100%;min-height:70px;font:16px/1.5 Georgia,serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink)}
+
+
+/* Mobil ve geçiş iyileştirmeleri */
+@keyframes sayfaGiris{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+main{animation:sayfaGiris .22s ease-out}
+button,.kart,.basamak,.uretim{transition:background .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease,opacity .16s ease}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 2px 0 rgba(43,33,24,.1)}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+section{animation:sayfaGiris .28s ease-out both}
+@media(max-width:600px){
+ main{padding:12px 10px 36px}
+ header{align-items:flex-start;gap:8px}
+ header>.tag{font-size:.72rem}
+ h1{font-size:clamp(33px,11vw,42px);margin-top:14px}
+ .navlar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+ .navlar::-webkit-scrollbar{display:none}
+ .navlar a{white-space:nowrap;padding:7px 13px;font-size:.8rem}
+ .zoom button{padding:7px 11px}
+ section{padding:13px 11px;margin:13px 0}
+ .secUst{align-items:flex-start}
+ .satir>b,.satirEtiket{min-width:100%}
+ .tema{min-width:calc(50% - 4px)}
+ .krow b{width:120px}
+ .kendiEkle input{flex-basis:100%;min-width:0;width:100%}
+ .kendiEkle button{flex:1}
+ .secenekler{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sinavBtns{display:grid;grid-template-columns:1fr 1fr}
+ .sinavBtns button{width:100%}
+ .oneriler button{font-size:.82rem;padding:11px 4px}
+ table.defter{font-size:.8rem;display:block;overflow-x:auto;white-space:nowrap}
+ textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+
+@media(max-width:650px){[data-zoom],.zoomPct{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">Dil masası</span><nav class="navlar"><a href="../index.html">← Atölyeler</a><a href="index.html" class="aktif">Kelime Tahmin Oyunu</a></nav><div class="zoom"><button data-zoom="-1" aria-label="Küçült">−</button><span class="zoomPct">%100</span><button data-zoom="1" aria-label="Büyüt">+</button></div></header>
+<h1>Kelime Tahmin Oyunu.</h1>
+<p>Telefonundaki klavye sıradaki kelimeyi nasıl biliyor? Bu modeli <b>sen</b> eğitiyorsun: hangi metinleri okutursan onun gibi konuşur. Model anlamı bilmez — yalnızca hangi kelimeden sonra hangisinin geldiğini sayar.</p>
+
+<section id="perde1">
+ <h2>1. Kitaplık — modele ne okutacaksın?</h2>
+ <p class="dip">Model yalnızca burada seçtiğin metinleri okur. Birden fazla raf seçebilirsin. Her değişiklikte model her şeyi baştan sayar; bu iş göz açıp kapayıncaya kadar biter.</p>
+ <div class="satir"><b>Raflar</b><div class="ustBtns" id="raflar"></div></div>
+ <div class="satir"><b>Ne kadarı?</b><div class="ustBtns"><button data-oran="25">%25</button><button data-oran="50">%50</button><button data-oran="100">%100</button></div></div>
+ <div class="satir"><b>Model türü</b><div class="ustBtns"><button data-n="2">Bigram — önceki 1 kelime</button><button data-n="3">Trigram — önceki 2 kelime</button></div></div>
+ <div class="satir"><label class="satirEtiket" for="kendiGiris">Kendi cümlen</label>
+  <div class="kendiEkle" style="flex:1"><input type="text" id="kendiGiris" maxlength="140" autocomplete="off" placeholder="Kendi cümleni yaz — model onu da okusun…"><button id="kendiEkleBtn">+ Kitaplığa ekle</button></div></div>
+ <div id="kendiListe"></div>
+ <p id="kitapUyari" aria-live="polite" role="status"></p>
+ <p class="durum" id="kitapDurum" aria-live="polite"></p>
+</section>
+
+<section id="perde2">
+ <div class="secUst"><h2>2. Öğrenme = sayma — model ne yaptı?</h2>
+  <div class="ustBtns"><button id="izleBtn" class="ana">▶ Saymayı izle</button><button id="hizliBtn" hidden>Hızlı bitir</button></div></div>
+ <p>Model metni okurken küçük bir pencereyi kelime kelime kaydırır. Her adımda <b>«şu kelimeden sonra bu geldi»</b> diye bir çentik atar. Hepsi bu: öğrenmek = saymak.</p>
+ <div id="anim" hidden>
+  <div class="toklar" id="animToklar"></div>
+  <p id="animYazi"></p>
+  <div class="kart" id="animSayac"></div>
+ </div>
+ <h3 style="margin-top:16px">Modelin sayaç tablosu</h3>
+ <p class="dip" id="sayacAciklama"></p>
+ <div class="ustBtns"><input type="text" id="sayacGiris" aria-label="Sayaç tablosunda incelenecek kelime ya da bağlam" placeholder="bir kelime ya da iki kelime yaz…" style="max-width:240px"></div>
+ <div class="cipler" id="sayacCipler"></div>
+ <div class="kart" id="sayacSonuc" aria-live="polite" aria-atomic="true"></div>
+</section>
+
+<section id="perde3">
+ <h2>3. Klavye — başlangıcı sen yaz</h2>
+ <p class="dip">Telefonundaki klavye gibi: sen yazarsın, model sıradaki kelime için 3 öneri sunar. Öneriye tıklayıp cümleyi büyüt. «■ nokta» önerisi, modelin cümleyi burada bitirmek istediğini gösterir.</p>
+ <div class="ikili">
+  <div>
+   <div class="telefon">
+    <input type="text" id="klavye" autocomplete="off" aria-label="Klavye için başlangıç metni" placeholder="Bir başlangıç yaz… örn. bir gün">
+    <div class="oneriler" id="oneriler" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <p id="bilinmeyen" aria-live="polite"></p>
+   <h3>Hazır başlangıçlar</h3>
+   <div class="cipler" id="ornekler"></div>
+   <button id="klavyeTemizle">Temizle</button>
+  </div>
+  <div>
+   <div class="kart koyu"><h3>Modelin aklından geçenler</h3><div id="adaylar" aria-live="polite" aria-atomic="true"></div></div>
+   <h3 style="margin-top:14px">Geri çekilme merdiveni</h3>
+   <div class="merdiven" id="merdiven" aria-live="polite" aria-atomic="true"></div>
+  </div>
+ </div>
+</section>
+
+<section id="perde4">
+ <h2>4. Cümleyi tamamla — model yazar olursa</h2>
+ <p class="dip">Model kendi önerisini seçip yeniden tahmin ederse cümleyi kendisi yazar. Mavi kelimeler modelindir.</p>
+ <div class="satir"><label class="satirEtiket" for="tamamlaGiris">Başlangıç</label><input type="text" id="tamamlaGiris" value="bir gün" style="flex:1;min-width:200px" autocomplete="off"></div>
+ <div class="satir"><b>Seçme yolu</b><div class="ustBtns"><button data-mod="enolasi">En olası — hep en çok sayılanı seç</button><button data-mod="zar">Zar at — sayısı çok olanın şansı fazla</button></div></div>
+ <div class="ustBtns"><button id="tamamlaBtn" class="ana">Tamamla →</button><button id="uretimTemizle">Temizle</button></div>
+ <div class="uretimler" id="uretimler" aria-live="polite"></div>
+ <details><summary>Bu, ChatGPT gibi mi çalışıyor?</summary>
+  <p>Fikir aynı: sıradaki parçayı tahmin et, ekle, yeniden tahmin et. Ama büyük dil modelleri yalnızca son 1–2 kelimeye değil, binlerce kelimelik bağlama bakar; kelimeleri daha küçük parçalara (token) böler ve sayım tablosu yerine milyarlarca ayarı olan bir sinir ağı kullanır. N-gram bu fikrin en sade hâlidir — büyük dil modelinin tamamı değildir.</p>
+ </details>
+</section>
+
+<section id="perde5">
+ <h2>5. Sınav masası — makineyle yarış</h2>
+ <p class="dip">Sınav cümleleri kitaplıkta yok: model bunları hiç görmedi. Sınav her koşuda aynıdır — değişen tek şey senin kurduğun model. Böylece deneyler karşılaştırılabilir.</p>
+ <div class="satir"><b>Sınav</b><div class="ustBtns" id="sinavlar"></div></div>
+ <div class="ikili">
+  <div class="kart"><h3>Makineyle yarış</h3><p>8 soru. Sen ve model aynı 4 seçenekten birini seçersiniz. Bakalım kim daha çok bilecek?</p><button id="yarisBtn" class="ana">Yarışı başlat →</button></div>
+  <div class="kart"><h3>Modeli sına</h3><p>Model sınav cümlelerindeki her kelimeyi tek tek tahmin eder. Sonuç anında deftere yazılır.</p><button id="sinaBtn" class="ana">Modeli sına → deftere yaz</button></div>
+ </div>
+ <div class="sonucKutu" id="sinaSonuc" aria-live="polite"></div>
+ <div id="yarisKart" hidden>
+  <div class="secUst"><span class="tag" id="yarisSayac"></span><span class="skor"><span>Sen: <b id="senSkor">0</b></span><span style="color:var(--mavi)">Model: <b id="modelSkor">0</b></span></span></div>
+  <p id="yarisSoru"></p>
+  <div class="secenekler" id="secenekler"></div>
+  <p id="yarisAciklama" aria-live="polite"></p>
+  <p id="yarisNot"></p>
+  <div class="sinavBtns"><button id="modelGosterBtn" class="ana" disabled>Modelin seçimini göster</button><button id="sonrakiSoruBtn" disabled>Sonraki soru →</button></div>
+ </div>
+ <div class="sonucKutu" id="yarisSonuc" hidden aria-live="polite"></div>
+</section>
+
+<section>
+ <div class="secUst"><h2>Deney defteri</h2><div class="ustBtns"><button id="sonSatirSil" disabled>Son satırı sil</button><button id="defterKopyala" disabled>Defteri kopyala</button><button id="defterTemizle" disabled>Defteri temizle</button></div></div>
+ <table class="defter"><thead><tr><th>Koşu</th><th>Kitaplık</th><th>Model</th><th>Sınav</th><th title="Modelin 1. önerisi gerçek kelime miydi?">İlk öneri</th><th title="Gerçek kelime klavyedeki 3 önerinin içinde miydi?">İlk 3 öneri</th><th title="Model tam bağlamı hiç görmediği için kaç kez bir basamak aşağı indi?">Geri çekilme</th><th title="Zar atarak üretilen 20 cümleden kaçı kitaplıkta aynen var?">Ezber</th><th>Yarış</th></tr></thead><tbody id="defter"></tbody></table>
+ <p class="dip" style="margin-top:8px"><b>İlk öneri:</b> modelin birinci önerisi sınavdaki gerçek kelime miydi? · <b>İlk 3 öneri:</b> gerçek kelime klavyedeki 3 önerinin içinde miydi? · <b>Geri çekilme:</b> model tam bağlamı hiç görmediği için kaç kez merdivenden indi? · <b>Ezber:</b> zar atarak üretilen 20 cümleden kaçı kitaplıkta aynen var? · <b>Yarış:</b> 8 soruluk yarışta kaç doğru?</p>
+ <div class="grafik" id="grafik" hidden>
+  <div class="grafikIc" id="grafikIc"></div>
+  <div class="lejant"><small><i></i>İlk öneri</small><small><i class="uc"></i>İlk 3 öneri</small><small style="color:#6f675c">sütun altındaki sayı = koşu</small></div>
+ </div>
+ <p class="dip" style="margin-top:12px">Hipotez ve gözlem notların:</p>
+ <textarea id="deneyNot" aria-label="Hipotez ve gözlem notları" placeholder="Örn: trigram daha az yanılır sanıyorum çünkü daha uzun bağlama bakıyor..."></textarea>
+</section>
+<noscript>Deney için JavaScript açık olmalı.</noscript>
+</main>
+<script type="application/json" id="veri">
+{
+ "ornekler": ["bir varmış", "bir gün", "sonra", "bugün hava", "kurt", "hakem", "önce", "kantinde en sevdiğim yemek", "okulun"],
+ "temalar": {
+  "masal": {
+   "ad": "Masallar",
+   "cumleler": [
+    "Bir varmış bir yokmuş, evvel zaman içinde küçük bir köy varmış.",
+    "Evvel zaman içinde, kalbur saman içinde, ormanın kenarında yaşlı bir oduncu yaşarmış.",
+    "Oduncunun küçük bir kızı varmış.",
+    "Küçük kız her sabah ormana gidermiş.",
+    "Bir gün küçük kız ormanda büyük bir kurt görmüş.",
+    "Kurt kıza yaklaşmış ve nereye gidiyorsun diye sormuş.",
+    "Küçük kız ninemin evine gidiyorum demiş.",
+    "Kurt hemen ormanın içinden ninenin evine koşmuş.",
+    "Sonra kurt ninenin kapısını çalmış.",
+    "Nine kapıyı açmış ve kurdu görünce çok korkmuş.",
+    "Bir varmış bir yokmuş, ormanın içinde kurnaz bir tilki yaşarmış.",
+    "Kurnaz tilki her gün köye gelir ve tavukları kovalarmış.",
+    "Bir gün tilki ağacın tepesinde bir karga görmüş.",
+    "Karganın ağzında büyük bir peynir varmış.",
+    "Tilki kargaya senin sesin çok güzel demiş.",
+    "Karga şarkı söylemek için ağzını açmış.",
+    "Peynir yere düşmüş ve tilki peyniri kapıp kaçmış.",
+    "Sonra tilki ormanın içinde kaybolmuş.",
+    "Bir varmış bir yokmuş, uzak bir ülkede genç bir prens yaşarmış.",
+    "Genç prens her sabah atına binip ormana gidermiş.",
+    "Bir gün prens ormanda yolunu kaybetmiş.",
+    "Prens ormanda küçük bir kulübe görmüş ve kapıyı çalmış.",
+    "Kapıyı yaşlı bir kadın açmış.",
+    "Yaşlı kadın prense sihirli bir yüzük vermiş.",
+    "Prens yüzüğü takınca bir kuşa dönüşmüş.",
+    "Sonra prens uçarak sarayına geri dönmüş.",
+    "Padişah prensi görünce çok sevinmiş.",
+    "Bir varmış bir yokmuş, Keloğlan adında fakir bir çocuk varmış.",
+    "Keloğlan annesiyle birlikte küçük bir evde yaşarmış.",
+    "Bir gün Keloğlan pazara gitmiş.",
+    "Keloğlan pazarda yaşlı bir adama yardım etmiş.",
+    "Yaşlı adam Keloğlan'a sihirli bir değnek vermiş.",
+    "Keloğlan değneği yere vurunca bir sofra kurulmuş.",
+    "Sonra Keloğlan eve koşmuş ve annesine her şeyi anlatmış.",
+    "Annesi çok sevinmiş ve oğluna sarılmış.",
+    "Bir gün padişah Keloğlan'ı sarayına çağırmış.",
+    "Padişah Keloğlan'a dağdaki devi yenersen kızımı sana veririm demiş.",
+    "Keloğlan hemen yola çıkmış.",
+    "Keloğlan yedi gün yedi gece yürümüş.",
+    "Sonra büyük bir dağın tepesine varmış.",
+    "Dağın tepesinde kocaman bir dev uyuyormuş.",
+    "Dev uyanınca Keloğlan'ı görmüş ve çok kızmış.",
+    "Keloğlan deve bir bilmece sormuş.",
+    "Dev bilmeceyi bilememiş ve dağdan kaçmış.",
+    "Keloğlan saraya geri dönmüş.",
+    "Padişah çok sevinmiş ve kızını Keloğlan'a vermiş.",
+    "Kırk gün kırk gece düğün yapmışlar.",
+    "Onlar ermiş muradına, biz çıkalım kerevetine.",
+    "Gökten üç elma düşmüş, biri bana, biri sana, biri de bu masalı dinleyene.",
+    "Bir varmış bir yokmuş, ormanın içinde hızlı bir tavşan yaşarmış.",
+    "Tavşan her gün yavaş kaplumbağayla alay edermiş.",
+    "Bir gün kaplumbağa tavşana yarışalım mı demiş.",
+    "Tavşan gülmüş ve hemen yarışa başlamışlar.",
+    "Tavşan çok hızlı koşmuş ve ağacın altında uyumuş.",
+    "Kaplumbağa ise yavaş yavaş yürümeye devam etmiş.",
+    "Sonra tavşan uyanmış ve hızla koşmuş.",
+    "Ama kaplumbağa yarışı çoktan kazanmış.",
+    "Bir gün kurt ormanda üç küçük domuz görmüş.",
+    "Birinci domuz samandan bir ev yapmış.",
+    "İkinci domuz tahtadan bir ev yapmış.",
+    "Üçüncü domuz taştan sağlam bir ev yapmış.",
+    "Kurt üfleyince samandan ev yıkılmış.",
+    "Kurt üfleyince tahtadan ev de yıkılmış.",
+    "Ama kurt taştan evi yıkamamış.",
+    "Sonra kurt çok kızmış ve ormana geri kaçmış.",
+    "Bir varmış bir yokmuş, denizin kenarında yaşlı bir balıkçı yaşarmış.",
+    "Yaşlı balıkçı her sabah denize ağ atarmış.",
+    "Bir gün balıkçı ağında altın bir balık bulmuş.",
+    "Altın balık balıkçıya beni bırakırsan bir dileğini yerine getiririm demiş.",
+    "Balıkçı balığı denize bırakmış.",
+    "Sonra balıkçı eve dönmüş ve karısına her şeyi anlatmış.",
+    "Karısı çok kızmış ve büyük bir ev istemiş.",
+    "Ertesi gün balıkçı denize gitmiş ve balığa seslenmiş.",
+    "Altın balık dileği yerine getirmiş.",
+    "En sonunda kurt ormandan hiç çıkmamış.",
+    "En sonunda tilki de kurnazlığından vazgeçmiş.",
+    "En sonunda herkes mutlu olmuş.",
+    "Küçük kız ninesini görünce çok sevinmiş ve ona sarılmış.",
+    "Bir gün kız ormanda yolunu kaybetmiş.",
+    "Ormanda bir baykuş kıza yolu göstermiş."
+   ],
+   "test": [
+    "Bir varmış bir yokmuş, dağların ardında küçük bir köy varmış.",
+    "Bir gün tilki ormanda büyük bir kurt görmüş.",
+    "Kurt tilkiye yaklaşmış ve nereye gidiyorsun diye sormuş.",
+    "Sonra tilki ormanın içinden köye koşmuş.",
+    "Keloğlan yaşlı kadına yardım etmiş.",
+    "Yaşlı kadın Keloğlan'a sihirli bir yüzük vermiş.",
+    "Prens kapıyı açmış ve devi görünce çok korkmuş.",
+    "Kaplumbağa yavaş yavaş yürümeye devam etmiş.",
+    "Bir gün balıkçı denizde altın bir yüzük bulmuş.",
+    "Padişah kırk gün kırk gece düğün yapmış.",
+    "En sonunda prens de sarayına geri dönmüş.",
+    "Gökten üç elma düşmüş."
+   ],
+   "yaris": [
+    {"on": "Bir varmış bir", "s": ["gün", "yokmuş", "kurt", "ev"], "d": "yokmuş", "not": "Kalıplaşmış masal sözü. Trigram «varmış bir» ikilisini hatırlar; bigram yalnızca «bir» kelimesine bakar — kitaplıkta «bir gün» daha sık geçer."},
+    {"on": "Tilki peyniri kapıp", "s": ["uyumuş", "kaçmış", "korkmuş", "demiş"], "d": "kaçmış", "not": "Kitaplıkta aynen geçen bir kalıp: model için kolay."},
+    {"on": "Kurnaz tilki kargaya senin sesin çok", "s": ["sevinmiş", "kızmış", "güzel", "korkmuş"], "d": "güzel", "not": "Bigram yalnızca «çok» kelimesine bakar; kitaplıkta «çok»tan sonra en sık «sevinmiş» gelir. Trigram «sesin çok» ikilisini hatırlar."},
+    {"on": "Tavşan çok hızlıymış, kaplumbağa ise çok", "s": ["yavaşmış", "sevinmiş", "korkmuş", "kızmış"], "d": "yavaşmış", "not": "Cevabı geride kalan «hızlıymış» ve zıtlık kuran «ise» belirliyor. Model yalnızca son kelimelere bakar; «yavaşmış» kelimesini de hiç görmedi."},
+    {"on": "Ejderha mağaranın önünde", "s": ["bir", "uyuyormuş", "ve", "demiş"], "d": "uyuyormuş", "not": "«Ejderha», «mağaranın», «önünde» kitaplıkta yok. Hiç ipucu bulamayan model, kitaplıkta en sık geçen kelimeyi seçer."},
+    {"on": "Peynir yere düşünce karganın ağzında hiç peynir", "s": ["varmış", "demiş", "kalmamış", "uyumuş"], "d": "kalmamış", "not": "«hiç» olumsuzluk kurar ama model bunu bilmez: kitaplıkta «peynir»den sonra «varmış» geliyordu."},
+    {"on": "Gökten üç elma", "s": ["görmüş", "vermiş", "yemiş", "düşmüş"], "d": "düşmüş", "not": "Kalıplaşmış söz: model bunu ezberden bilir."},
+    {"on": "Onlar ermiş muradına, biz çıkalım", "s": ["ormana", "kerevetine", "saraya", "eve"], "d": "kerevetine", "not": "Kalıplaşmış söz. «Kerevet» ne demek, model bilmez — anlamını bilmeden doğru seçer, çünkü yalnızca sayar."}
+   ]
+  },
+  "spor": {
+   "ad": "Spor spikeri",
+   "cumleler": [
+    "Bugün maç çok heyecanlı başladı.",
+    "Hakem düdüğü çaldı ve maç başladı.",
+    "Top orta sahada, kırmızılar hücumda.",
+    "Top sağ kanatta, kaptan topu ileri taşıyor.",
+    "Kaptan topu ceza sahasına gönderdi.",
+    "Forvet kafayı vurdu ama top direkten döndü.",
+    "Taraftarlar ayağa kalktı.",
+    "Top yine orta sahada.",
+    "Mavi takım topu kaybetti.",
+    "Kırmızılar hızlı bir hücuma çıktı.",
+    "Forvet şut çekti ve gol oldu.",
+    "Gol, gol, gol, inanılmaz bir gol.",
+    "Taraftarlar sevinçle bağırıyor.",
+    "Skor bir sıfır oldu.",
+    "Sonra mavi takım baskı kurdu.",
+    "Top sol kanatta, genç oyuncu topu ileri taşıyor.",
+    "Genç oyuncu şut çekti ama kaleci topu tuttu.",
+    "Kaleci bugün çok başarılı.",
+    "Hakem sarı kart gösterdi.",
+    "Hakem faul kararı verdi.",
+    "Serbest vuruşu kaptan kullanacak.",
+    "Kaptan şut çekti ve top üst direğe çarptı.",
+    "İlk yarı bir sıfır bitti.",
+    "İkinci yarı başladı.",
+    "Mavi takım ikinci yarıya hızlı başladı.",
+    "Top ceza sahasında, büyük bir karambol var.",
+    "Forvet şut çekti ve top ağlara gitti.",
+    "Gol, mavi takım skoru eşitledi.",
+    "Skor bir bir oldu.",
+    "Taraftarlar takımını alkışlıyor.",
+    "Sonra kırmızılar yeniden hücuma çıktı.",
+    "Top sağ kanatta, hızlı oyuncu rakibini geçti.",
+    "Hızlı oyuncu topu ceza sahasına gönderdi.",
+    "Kaleci topu yumrukla uzaklaştırdı.",
+    "Hızlı oyuncu topu ileri taşıyor.",
+    "Hakem penaltı kararı verdi.",
+    "Penaltıyı kaptan kullanacak.",
+    "Kaptan topu köşeye gönderdi ve gol oldu.",
+    "Skor iki bir oldu.",
+    "Mavi takım son dakikalarda baskı kurdu.",
+    "Hakem dört dakika uzatma verdi.",
+    "Top ceza sahasında, kaleci topu tuttu.",
+    "Hakem son düdüğü çaldı.",
+    "Maç iki bir bitti.",
+    "Kırmızılar maçı kazandı.",
+    "Taraftarlar sahada sevinçle bağırıyor.",
+    "Bugün kaleci maçın yıldızı oldu.",
+    "Bugün hava çok yağmurlu ve saha kaygan.",
+    "Bugün stadyum tamamen dolu.",
+    "Taraftarlar bugün çok heyecanlı.",
+    "Basketbol maçında ilk çeyrek başladı.",
+    "Pivot topu potaya bıraktı ve sayı oldu.",
+    "Üçlük atış, top çemberden döndü.",
+    "Koç mola istedi.",
+    "Oyun kurucu topu kenara gönderdi.",
+    "Kenardaki oyuncu üçlük attı ve sayı oldu.",
+    "Salon ayağa kalktı.",
+    "Maç uzatmaya gitti.",
+    "Son saniyede atılan basket maçı kazandırdı.",
+    "Voleybol maçında ilk set başladı.",
+    "Smaç geldi ve sayı oldu.",
+    "Pasör topu smaçöre gönderdi.",
+    "Smaçör topu sert vurdu ve sayı oldu.",
+    "Takım ilk seti kazandı.",
+    "Sonra rakip takım ikinci seti kazandı.",
+    "Maç beşinci sete gitti.",
+    "En sonunda bizim takım maçı kazandı.",
+    "En sonunda maç berabere bitti.",
+    "Koşucu yarışa çok hızlı başladı.",
+    "Koşucu son metrelerde rakibini geçti ve yarışı kazandı.",
+    "Bir gün bu takım şampiyon olacak."
+   ],
+   "test": [
+    "Hakem düdüğü çaldı ve ikinci yarı başladı.",
+    "Top sol kanatta, kaptan topu ileri taşıyor.",
+    "Forvet şut çekti ama kaleci topu yumrukla uzaklaştırdı.",
+    "Taraftarlar sevinçle ayağa kalktı.",
+    "Kırmızılar son dakikalarda baskı kurdu.",
+    "Hakem sarı kart gösterdi ve serbest vuruş kararı verdi.",
+    "Skor iki iki oldu.",
+    "Kaptan şut çekti ve top direkten döndü.",
+    "Bugün stadyum çok heyecanlı.",
+    "Smaçör topu sert vurdu ama top dışarı gitti.",
+    "En sonunda mavi takım maçı kazandı.",
+    "Koç mola istedi ve oyuncularla konuştu."
+   ],
+   "yaris": [
+    {"on": "Hakem düdüğü", "s": ["gösterdi", "çaldı", "attı", "kazandı"], "d": "çaldı", "not": "Kitaplıkta sık geçen bir kalıp."},
+    {"on": "Hakem sarı kart", "s": ["çaldı", "attı", "gösterdi", "kazandı"], "d": "gösterdi", "not": "«kart» kelimesinden sonra kitaplıkta hep «gösterdi» geliyor."},
+    {"on": "Forvet şut çekti ama kaleci topu", "s": ["ileri", "tuttu", "ceza", "kaybetti"], "d": "tuttu", "not": "Bigram yalnızca «topu» kelimesine bakar; kitaplıkta «topu ileri» daha sık. Trigram «kaleci topu» ikilisini hatırlar."},
+    {"on": "Kırmızılar maçı kazandı ama maviler maçı", "s": ["kazandı", "kaybetti", "başladı", "bitirdi"], "d": "kaybetti", "not": "«ama» zıtlık kurar. Model cümlenin başını göremez; kitaplıkta «maçı» kelimesinden sonra hep «kazandı» geliyordu."},
+    {"on": "Okçu oku hedefe", "s": ["takım", "ve", "attı", "oldu"], "d": "attı", "not": "«Okçu», «oku», «hedefe» kitaplıkta yok. Model hiç ipucu bulamayınca en sık kelimeye düşer."},
+    {"on": "Penaltıyı kaptan", "s": ["kullanacak", "çaldı", "gösterdi", "kazandı"], "d": "kullanacak", "not": "Kitaplıkta aynen geçen bir kalıp."},
+    {"on": "Bugün yağmur yağdığı için saha çok", "s": ["heyecanlı", "kaygan", "başarılı", "dolu"], "d": "kaygan", "not": "Cevabı cümlenin başındaki «yağmur» belirliyor. Model yalnızca «çok» kelimesini görür; kitaplıkta ondan sonra en sık «heyecanlı» geliyor."},
+    {"on": "Gol, gol,", "s": ["gol", "top", "kale", "maç"], "d": "gol", "not": "Spikerin kalıbı: ezberden."}
+   ]
+  },
+  "yemek": {
+   "ad": "Yemek tarifi",
+   "cumleler": [
+    "Bugün mercimek çorbası yapıyoruz.",
+    "Önce soğanı ince ince doğrayın.",
+    "Sonra tencereye biraz zeytinyağı koyun.",
+    "Soğanları tencereye ekleyin ve kavurun.",
+    "Sonra yıkadığınız mercimeği tencereye ekleyin.",
+    "Üzerine iki su bardağı sıcak su ekleyin.",
+    "Çorbayı kısık ateşte yirmi dakika pişirin.",
+    "Pişen çorbayı blenderdan geçirin.",
+    "En sonunda biraz tuz ve nane ekleyin.",
+    "Çorbayı sıcak sıcak servis edin.",
+    "Bugün fırında patates yapıyoruz.",
+    "Önce patatesleri yıkayın ve soyun.",
+    "Sonra patatesleri küçük küçük doğrayın.",
+    "Patatesleri bir tepsiye dizin.",
+    "Üzerine biraz zeytinyağı ve tuz ekleyin.",
+    "Tepsiyi fırına verin.",
+    "Patatesleri fırında kırk dakika pişirin.",
+    "Patatesler kızarınca fırından çıkarın.",
+    "Bugün menemen yapıyoruz.",
+    "Önce biberleri ince ince doğrayın.",
+    "Sonra tavaya biraz tereyağı koyun.",
+    "Biberleri tavaya ekleyin ve kavurun.",
+    "Sonra domatesleri rendeleyin ve tavaya ekleyin.",
+    "Domatesler suyunu çekince yumurtaları kırın.",
+    "Yumurtaları yavaşça karıştırın.",
+    "En sonunda biraz tuz ve karabiber ekleyin.",
+    "Menemeni sıcak sıcak servis edin.",
+    "Bugün kek yapıyoruz.",
+    "Önce fırını yüz seksen dereceye ısıtın.",
+    "Bir kaba üç yumurta kırın.",
+    "Yumurtaların üzerine bir su bardağı şeker ekleyin.",
+    "Yumurta ve şekeri iyice çırpın.",
+    "Sonra bir su bardağı süt ekleyin.",
+    "Un ve kabartma tozunu yavaş yavaş ekleyin.",
+    "Kek harcını iyice karıştırın.",
+    "Kalıbı biraz tereyağı ile yağlayın.",
+    "Harcı kalıba dökün.",
+    "Keki fırında otuz beş dakika pişirin.",
+    "Kek soğuyunca dilimleyin.",
+    "Bugün salata yapıyoruz.",
+    "Önce marulu yıkayın ve ince ince doğrayın.",
+    "Sonra domatesleri ve salatalıkları doğrayın.",
+    "Hepsini büyük bir kaba alın.",
+    "Üzerine biraz zeytinyağı ve limon ekleyin.",
+    "En sonunda biraz tuz ekleyin ve karıştırın.",
+    "Salatayı hemen servis edin.",
+    "Bugün makarna yapıyoruz.",
+    "Önce büyük bir tencerede su kaynatın.",
+    "Kaynayan suya biraz tuz ekleyin.",
+    "Sonra makarnayı tencereye ekleyin.",
+    "Makarnayı on dakika haşlayın.",
+    "Makarnanın suyunu süzün.",
+    "Sonra tavada biraz tereyağı eritin.",
+    "Makarnayı tavaya ekleyin ve karıştırın.",
+    "En sonunda üzerine rendelenmiş peynir ekleyin.",
+    "Makarnayı sıcak sıcak servis edin.",
+    "Bugün limonata yapıyoruz.",
+    "Önce limonları yıkayın.",
+    "Sonra limonların suyunu sıkın.",
+    "Limon suyuna bir su bardağı şeker ekleyin.",
+    "Üzerine soğuk su ekleyin ve karıştırın.",
+    "Limonatayı buzdolabında bir saat bekletin.",
+    "Limonatayı soğuk soğuk servis edin.",
+    "Bıçağı kullanırken çok dikkatli olun.",
+    "Sıcak tencereyi tutarken eldiven kullanın.",
+    "Afiyet olsun.",
+    "Bir gün bu tarifi mutlaka deneyin.",
+    "Bugün pilav yapıyoruz.",
+    "Önce pirinci yıkayın ve suda bekletin.",
+    "Sonra tencereye biraz tereyağı koyun.",
+    "Pirinci tencereye ekleyin ve kavurun.",
+    "Üzerine bir buçuk su bardağı sıcak su ekleyin.",
+    "Pilavı kısık ateşte on beş dakika pişirin.",
+    "Önce patatesleri haşlayın."
+   ],
+   "test": [
+    "Bugün domates çorbası yapıyoruz.",
+    "Önce soğanları ince ince doğrayın.",
+    "Sonra tencereye biraz tereyağı ve zeytinyağı koyun.",
+    "Domatesleri tencereye ekleyin ve kavurun.",
+    "Üzerine üç su bardağı sıcak su ekleyin.",
+    "Çorbayı kısık ateşte on beş dakika pişirin.",
+    "En sonunda biraz nane ve limon ekleyin.",
+    "Pilavı sıcak sıcak servis edin.",
+    "Önce fırını iki yüz dereceye ısıtın.",
+    "Patatesleri fırında otuz dakika pişirin.",
+    "Yumurtaları bir kaba kırın ve iyice çırpın.",
+    "Sonra makarnayı tavaya ekleyin ve karıştırın."
+   ],
+   "yaris": [
+    {"on": "Önce soğanı ince ince", "s": ["pişirin", "doğrayın", "ekleyin", "kırın"], "d": "doğrayın", "not": "Kitaplıkta sık geçen bir kalıp."},
+    {"on": "Sıcak tencereyi tutarken eldiven", "s": ["ekleyin", "kullanın", "pişirin", "doğrayın"], "d": "kullanın", "not": "Kitaplıkta aynen geçen bir cümle."},
+    {"on": "Salatanın üzerine biraz", "s": ["tereyağı", "zeytinyağı", "şeker", "un"], "d": "zeytinyağı", "not": "Bigram yalnızca «biraz» kelimesine bakar; kitaplıkta «biraz tereyağı» daha sık. Trigram «üzerine biraz» ikilisini hatırlar."},
+    {"on": "Limonata çok ekşi olduysa biraz", "s": ["tuz", "şeker", "soğan", "karabiber"], "d": "şeker", "not": "Cevabı «ekşi» belirliyor. Model tat bilmez; kitaplıkta «biraz» kelimesinden sonra en sık «tuz» geliyor."},
+    {"on": "Somonu ızgarada", "s": ["ve", "ekleyin", "pişirin", "biraz"], "d": "pişirin", "not": "«Somonu» ve «ızgarada» kitaplıkta yok. Model hiç ipucu bulamayınca en sık kelimeye düşer."},
+    {"on": "Afiyet", "s": ["olsun", "edin", "ekleyin", "olun"], "d": "olsun", "not": "Kalıplaşmış söz: ezberden."},
+    {"on": "Pilav için önce", "s": ["patatesleri", "pirinci", "fırını", "limonları"], "d": "pirinci", "not": "Cevabı geride kalan «pilav» belirliyor. Model yalnızca «önce» kelimesini görür; kitaplıkta ondan sonra en sık «patatesleri» geliyor."},
+    {"on": "Bugün mercimek çorbası", "s": ["yapıyoruz", "pişirin", "ekleyin", "servis"], "d": "yapıyoruz", "not": "Kitaplıkta aynen geçen bir kalıp."}
+   ]
+  },
+  "okul": {
+   "ad": "Okul günlüğü",
+   "cumleler": [
+    "Bugün okula erken gittim.",
+    "Sabah servis biraz geç geldi.",
+    "İlk ders matematikti.",
+    "Öğretmenimiz tahtaya zor bir soru yazdı.",
+    "Soruyu ilk ben çözdüm.",
+    "Öğretmenimiz aferin dedi.",
+    "Sonra teneffüs zili çaldı.",
+    "Teneffüste arkadaşlarımla bahçede top oynadık.",
+    "İkinci ders Türkçeydi.",
+    "Türkçe dersinde kitap okuduk.",
+    "Öğle yemeğinde kantinden tost aldım.",
+    "Kantinde çok uzun bir kuyruk vardı.",
+    "Öğleden sonra resim dersi vardı.",
+    "Resim dersinde bir ağaç çizdim.",
+    "Sonra son ders zili çaldı.",
+    "Okuldan çıkınca eve yürüdüm.",
+    "Akşam ödevlerimi yaptım.",
+    "Bugün çok güzel bir gündü.",
+    "Bugün okulda sınav vardı.",
+    "Sabah çok heyecanlıydım.",
+    "Sınavda zor sorular vardı.",
+    "Ama ben iyi çalışmıştım.",
+    "Sınavdan sonra arkadaşlarımla konuştuk.",
+    "Sonra kantine gittik.",
+    "Kantinde simit ve ayran aldım.",
+    "Öğleden sonra beden eğitimi dersi vardı.",
+    "Beden eğitimi dersinde voleybol oynadık.",
+    "Takımımız maçı kazandı.",
+    "Akşam annem sınavı sordu.",
+    "Ben de çok iyi geçti dedim.",
+    "Bugün okula geç kaldım.",
+    "Çünkü sabah alarmı duymadım.",
+    "Öğretmenimiz neden geç kaldın diye sordu.",
+    "Ben de alarmı duymadım dedim.",
+    "İlk ders fen bilgisiydi.",
+    "Fen bilgisi dersinde deney yaptık.",
+    "Deneyde bir balonu şişirdik.",
+    "Sonra teneffüste kütüphaneye gittim.",
+    "Kütüphaneden bir macera kitabı aldım.",
+    "Öğle yemeğinde kantinden tost ve ayran aldım.",
+    "Öğleden sonra müzik dersi vardı.",
+    "Müzik dersinde yeni bir şarkı öğrendik.",
+    "Okuldan sonra arkadaşımın evine gittim.",
+    "Arkadaşımla birlikte ödev yaptık.",
+    "Bugün okulda bilim fuarı vardı.",
+    "Sınıfımız bir robot yaptı.",
+    "Robotumuz herkesin çok hoşuna gitti.",
+    "Müdürümüz bizi tebrik etti.",
+    "Ali bugün kitabını evde unuttu.",
+    "Ali kitabını unuttuğu için çok üzüldü.",
+    "Ben de kitabımı Ali ile paylaştım.",
+    "Ali bana teşekkür etti.",
+    "Ayşe bugün kalemini evde unuttu.",
+    "Ayşe arkadaşından bir kalem istedi.",
+    "Bugün sınıfa yeni bir öğrenci geldi.",
+    "Yeni öğrencinin adı Mert.",
+    "Mert ile teneffüste top oynadık.",
+    "Mert çok iyi top oynuyor.",
+    "Bugün hava çok yağmurluydu.",
+    "Teneffüste bahçeye çıkamadık.",
+    "Sınıfta arkadaşlarımla oyun oynadık.",
+    "Bugün okulda gezi vardı.",
+    "Otobüsle müzeye gittik.",
+    "Müzede eski taşları ve heykelleri gördük.",
+    "Rehber bize çok ilginç bilgiler verdi.",
+    "Akşam eve çok yorgun döndüm.",
+    "Yarın matematik sınavı var.",
+    "Akşam matematik çalıştım.",
+    "Annem bana sıcak bir çorba yaptı.",
+    "Sonra erkenden uyudum.",
+    "Bir gün ben de öğretmen olmak istiyorum.",
+    "Bugün karne günüydü.",
+    "Karnem çok iyi geldi.",
+    "Annem ve babam çok sevindi.",
+    "Sonra yaz tatili başladı.",
+    "Okulda en sevdiğim ders matematik.",
+    "Okulda en sevdiğim yer kütüphane.",
+    "Kantinde en sevdiğim yemek tost.",
+    "Teneffüste arkadaşlarımla saklambaç oynadık.",
+    "Bugün çok eğlenceli bir gündü.",
+    "Sabah okula erken gittim ve kitap okudum.",
+    "İngilizce dersinde kitap okuduk.",
+    "Öğretmenimiz robotu görünce çok sevindi."
+   ],
+   "test": [
+    "Bugün okula çok erken gittim.",
+    "İlk ders Türkçeydi.",
+    "Öğretmenimiz tahtaya kolay bir soru yazdı.",
+    "Sonra teneffüste arkadaşlarımla top oynadık.",
+    "Öğle yemeğinde kantinden simit aldım.",
+    "Öğleden sonra fen bilgisi dersi vardı.",
+    "Resim dersinde bir ev çizdim.",
+    "Okuldan çıkınca arkadaşımın evine gittim.",
+    "Akşam matematik ödevimi yaptım.",
+    "Mert bugün kitabını evde unuttu.",
+    "Bugün okulda resim sergisi vardı.",
+    "Bugün çok yorucu bir gündü."
+   ],
+   "yaris": [
+    {"on": "Teneffüste arkadaşlarımla bahçede top", "s": ["aldım", "oynadık", "yaptık", "gittim"], "d": "oynadık", "not": "Kitaplıkta aynen geçen bir kalıp."},
+    {"on": "Sonra teneffüs zili", "s": ["çaldı", "geldi", "vardı", "aldım"], "d": "çaldı", "not": "Kitaplıkta sık geçen bir kalıp."},
+    {"on": "Fen bilgisi dersinde", "s": ["deney", "kitap", "voleybol", "şarkı"], "d": "deney", "not": "Bigram yalnızca «dersinde» kelimesine bakar; kitaplıkta «dersinde kitap» daha sık. Trigram «bilgisi dersinde» ikilisini hatırlar."},
+    {"on": "Alarmı duymadığım için okula", "s": ["erken", "geç", "çok", "bugün"], "d": "geç", "not": "Cevabı «alarmı duymadığım» belirliyor. Model yalnızca «okula» kelimesini görür; kitaplıkta ondan sonra en sık «erken» geliyor."},
+    {"on": "Karnem kötü gelince annem çok", "s": ["sevindi", "üzüldü", "uyudu", "geldi"], "d": "üzüldü", "not": "Cevabı geride kalan «kötü» belirliyor. Model yalnızca «çok» kelimesini görür; kitaplıkta «çok sevindi» daha sık."},
+    {"on": "Robotik kulübünde drone", "s": ["bir", "ve", "uçurduk", "gittim"], "d": "uçurduk", "not": "«Robotik», «kulübünde», «drone» kitaplıkta yok. Model hiç ipucu bulamayınca en sık kelimeye düşer."},
+    {"on": "Kantinde simit ve", "s": ["ayran", "tost", "çorba", "top"], "d": "ayran", "not": "Kitaplıkta aynen geçen bir kalıp."},
+    {"on": "Akşam ödevlerimi", "s": ["yaptım", "aldım", "gittim", "oynadık"], "d": "yaptım", "not": "Kitaplıkta aynen geçen bir kalıp."}
+   ]
+  }
+ }
+}
+</script>
+<script>
+const VERI=JSON.parse(document.getElementById("veri").textContent);
+const T=VERI.temalar,SIRA=Object.keys(T),BAS="<s>",SON="</s>";
+const el=id=>document.getElementById(id);
+const escHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const goster=w=>w===BAS?"▶":w===SON?"■":w;
+const uyku=ms=>new Promise(r=>setTimeout(r,ms));
+const yuzde=(a,b)=>b?"%"+Math.round(a/b*100):"—";
+const durum={temalar:new Set(["masal"]),oran:100,n:2,kendi:new Map(),mod:"enolasi",sinav:"masal"};
+const yaris={aktif:false,acik:false,i:0,sen:0,mdl:0,secim:null,tema:"masal"};
+let model=null,sayacKelime="bir",animNo=0,animHizli=false,kosuNo=0,uyariZaman=0;
+const kayitlar=[];
+
+function kelimeler(m){return m.toLocaleLowerCase("tr").replace(/[’‘`]/g,"'").replace(/[^a-zçğıöşüâîû0-9'\s]/g," ").split(/\s+/).map(w=>w.replace(/^'+|'+$/g,"")).filter(Boolean);}
+function sonCumle(m){const p=m.split(/[.!?…]/);return kelimeler(p[p.length-1]);}
+const esitSec=(arr,n)=>Array.from({length:n},(_,k)=>arr[Math.floor(k*arr.length/n)]);
+function cumlelereBol(m){
+ const parcalar=m.match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g)||[];
+ return parcalar.map(x=>x.trim()).filter(x=>kelimeler(x).length);
+}
+function sayacAnahtarNorm(k){
+ if(durum.n===3)return k;
+ if(k===BAS+" "+BAS)return BAS;
+ const p=k.split(" ").filter(Boolean);
+ return p.length?p[p.length-1]:k;
+}
+function baglamHTML(k){return k.split(" ").filter(Boolean).map(w=>escHTML(goster(w))).join(" ");}
+function gorunumeGetir(e){const az=matchMedia("(prefers-reduced-motion: reduce)").matches;e.scrollIntoView({behavior:az?"auto":"smooth",block:"center"});}
+function kitaplik(){
+ const c=[];
+ SIRA.forEach(t=>{if(durum.temalar.has(t)){const L=T[t].cumleler;c.push(...esitSec(L,Math.max(1,Math.round(L.length*durum.oran/100))));}});
+ durum.kendi.forEach((adet,m)=>{for(let i=0;i<adet;i++)c.push(m);});
+ return c;
+}
+function egit(cumleler){
+ const tablo=new Map(),cumleSet=new Set(),sozluk=new Set();let cumleSay=0,kelimeSay=0;
+ const say=(b,w)=>{let m=tablo.get(b);if(!m)tablo.set(b,m=new Map());m.set(w,(m.get(w)||0)+1);};
+ for(const c of cumleler){
+  const w=kelimeler(c);if(!w.length)continue;
+  cumleSay++;kelimeSay+=w.length;cumleSet.add(w.join(" "));w.forEach(x=>sozluk.add(x));
+  const k=[BAS,BAS,...w,SON];
+  for(let i=2;i<k.length;i++){say(k[i-2]+" "+k[i-1],k[i]);say(k[i-1],k[i]);if(k[i]!==SON)say("",k[i]);}
+ }
+ return{tablo,cumleSet,sozluk,cumleSay,kelimeSay};
+}
+const sirala=m=>[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"tr"));
+const hazirla=w=>[BAS,BAS,...w];
+function tahmin(k,n=durum.n){
+ const a=k[k.length-2],b=k[k.length-1];
+ const B=[{baglam:a+" "+b,kel:[a,b],ad:"Son iki kelime"},{baglam:b,kel:[b],ad:"Son kelime"},{baglam:"",kel:[],ad:"Hiçbir şeye bakmadan"}].slice(n===3?0:1);
+ let kullan=-1;
+ B.forEach((x,i)=>{const m=model.tablo.get(x.baglam);x.toplam=m?[...m.values()].reduce((s,v)=>s+v,0):0;if(kullan<0&&x.toplam)kullan=i;});
+ return{B,kullan,adaylar:kullan<0?[]:sirala(model.tablo.get(B[kullan].baglam)),toplam:kullan<0?0:B[kullan].toplam};
+}
+function rastgele(t){return()=>{t=t+0x6D2B79F5|0;let x=Math.imul(t^t>>>15,1|t);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};}
+function sec(adaylar,zar,rnd){if(!zar)return adaylar[0][0];let r=rnd()*adaylar.reduce((s,a)=>s+a[1],0);for(const[w,c]of adaylar)if((r-=c)<0)return w;return adaylar[adaylar.length-1][0];}
+function uret(bas,zar,rnd=Math.random,enFazla=20){
+ const k=hazirla(bas),yeni=[],gorulen=new Map([[k.slice(-(durum.n-1)).join(" "),0]]);let son="sinir",dur=enFazla;
+ while(yeni.length<dur){
+  const t=tahmin(k);if(!t.adaylar.length){son="bos";break;}
+  const w=sec(t.adaylar,zar,rnd);if(w===SON){son="bitti";break;}
+  k.push(w);yeni.push(w);
+  if(!zar&&son!=="dongu"){const s=k.slice(-(durum.n-1)).join(" ");if(gorulen.has(s)){son="dongu";dur=Math.min(enFazla,yeni.length*2-gorulen.get(s));}else gorulen.set(s,yeni.length);}
+ }
+ return{yeni,son};
+}
+function ezber(w){
+ const s=w.join(" ");if(model.cumleSet.has(s))return"tam";
+ if(w.length>=4){const a=" "+s+" ";for(const c of model.cumleSet)if((" "+c+" ").includes(a))return"parca";}
+ return"";
+}
+function modelSecer(q){
+ const t=tahmin(hazirla(sonCumle(q.on)));
+ for(const x of t.B){
+  const m=model.tablo.get(x.baglam);if(!m)continue;
+  const sayi=q.s.map(w=>m.get(w)||0),mx=Math.max(...sayi);
+  if(mx>0){const enler=q.s.filter((_,j)=>sayi[j]===mx);return{secim:enler.length===1?enler[0]:null,sayi,basamak:x};}
+ }
+ return{secim:null,sayi:q.s.map(()=>0),basamak:null};
+}
+function sina(tema){
+ const S=T[tema];let N=0,bir=0,uc=0,geri=0,ez=0;
+ S.test.forEach(c=>{const k=[BAS,BAS];kelimeler(c).forEach(x=>{const t=tahmin(k);N++;if(t.adaylar.length&&t.adaylar[0][0]===x)bir++;if(t.adaylar.slice(0,3).some(a=>a[0]===x))uc++;if(t.kullan>0)geri++;k.push(x);});});
+ const rnd=rastgele(2026);
+ for(let i=0;i<20;i++){const u=uret([],true,rnd);if(u.son==="bitti"&&model.cumleSet.has(u.yeni.join(" ")))ez++;}
+ return{N,bir,uc,geri,ez,yar:S.yaris.filter(q=>modelSecer(q).secim===q.d).length,yarN:S.yaris.length};
+}
+
+function ayarCiz(){
+ el("raflar").innerHTML=SIRA.map(t=>{const s=durum.temalar.has(t);return `<button class="tema${s?" secili":""}" data-tema="${t}" aria-pressed="${s}">${T[t].ad}<i>${T[t].cumleler.length} cümle</i></button>`;}).join("");
+ const isaretle=(secici,f)=>document.querySelectorAll(secici).forEach(b=>{const s=f(b);b.classList.toggle("secili",s);b.setAttribute("aria-pressed",s);});
+ isaretle("[data-oran]",b=>+b.dataset.oran===durum.oran);
+ isaretle("[data-n]",b=>+b.dataset.n===durum.n);
+ isaretle("[data-mod]",b=>b.dataset.mod===durum.mod);
+ isaretle("[data-sinav]",b=>b.dataset.sinav===durum.sinav);
+ el("kendiListe").innerHTML=[...durum.kendi].map(([m,a],i)=>`<div class="kendi"><span class="metin">${escHTML(m)}</span><span class="rozet">×${a}</span><button data-kendi="${i}" data-is="art" aria-label="Bu cümlenin tekrar sayısını artır">+1</button><button data-kendi="${i}" data-is="sil" aria-label="Bu cümleyi kitaplıktan sil">Sil</button></div>`).join("");
+}
+function uyari(m){el("kitapUyari").textContent=m;const z=++uyariZaman;setTimeout(()=>{if(z===uyariZaman)el("kitapUyari").textContent="";},3500);}
+function yeniden(){
+ animNo++;animHizli=true;el("hizliBtn").hidden=true;
+ if(!el("anim").hidden){
+  el("animToklar").innerHTML="";el("animSayac").innerHTML="";
+  el("animYazi").textContent="Model değişti — sayma animasyonu durduruldu. Yeni modelle yeniden başlatabilirsin.";
+ }
+ model=egit(kitaplik());
+ ayarCiz();
+ const kendiSay=[...durum.kendi.values()].reduce((s,v)=>s+v,0);
+ el("kitapDurum").innerHTML=`Model <b>${model.cumleSay} cümle</b> okudu${kendiSay?` (${kendiSay} tanesi senin)`:""}: ${model.kelimeSay} kelime, <b>${model.sozluk.size} farklı kelime</b>. <b>${durum.n===2?"Bigram":"Trigram"}</b>: sıradaki kelimeyi tahmin ederken önceki <b>${durum.n-1} kelimeye</b> bakıyor.`;
+ klavyeCiz();sayacCiz();
+ if(yaris.aktif)yarisIptal("Model değişti — yarış durduruldu. Yeni modelle yeniden başlatabilirsin.");
+}
+
+el("kendiEkleBtn").onclick=()=>{
+ const m=el("kendiGiris").value.trim(),parcalar=cumlelereBol(m);
+ if(!parcalar.length){uyari("Önce harf ya da sayı içeren bir cümle yaz.");el("kendiGiris").focus();return;}
+ parcalar.forEach(c=>durum.kendi.set(c,(durum.kendi.get(c)||0)+1));
+ el("kendiGiris").value="";yeniden();
+ if(parcalar.length>1)uyari(`${parcalar.length} ayrı cümle olarak eklendi — cümleler birbirine yapıştırılmadı.`);
+};
+el("kendiGiris").onkeydown=e=>{if(e.key==="Enter")el("kendiEkleBtn").click();};
+
+function sayacCiz(){
+ sayacKelime=sayacAnahtarNorm(sayacKelime);
+ const w=sayacKelime,m=model.tablo.get(w),basAnahtar=durum.n===3?BAS+" "+BAS:BAS;
+ el("sayacAciklama").textContent=durum.n===3?
+  "Bir ya da iki kelime yaz. İki kelime, trigramın tam baktığı bağlamı gösterir; tek kelime, geri çekildiğinde kullandığı daha kısa satırdır. Bir satıra tıklarsan zincir aynı pencereyle ilerler.":
+  "Bir kelime seç: kitaplıkta ondan sonra neler gelmiş? Bir satıra tıklarsan o kelimeye geçersin — bigram model cümle kurarken bu zinciri izler.";
+ el("sayacGiris").placeholder=durum.n===3?"bir ya da iki kelime yaz…":"bir kelime yaz…";
+ el("sayacCipler").innerHTML=`<button data-sayac="${escHTML(basAnahtar)}" class="${w===basAnahtar?"secili":""}">▶ cümle başı</button>`+sirala(model.tablo.get("")).slice(0,14).map(([x])=>`<button data-sayac="${escHTML(x)}" class="${x===w?"secili":""}">${escHTML(x)}</button>`).join("");
+ const gorunen=baglamHTML(w)||escHTML(w);
+ if(!m){el("sayacSonuc").innerHTML=`<p>Model <b>«${gorunen}»</b> bağlamını hiç görmedi — tabloda böyle bir satır yok.</p>`;return;}
+ const L=sirala(m),top=L.reduce((s,a)=>s+a[1],0),mx=L[0][1],parca=w.split(" ").filter(Boolean);
+ let baslik;
+ if(w===basAnahtar)baslik=`<p>Kitaplıktaki <b>${top} cümle</b> en çok şu kelimelerle başladı:</p>`;
+ else if(parca.length===2)baslik=`<p><b>«${gorunen}»</b> ikilisi kitaplıkta <b>${top} kez</b> görüldü. Ardından en çok şunlar geldi:</p>`;
+ else baslik=`<p><b>«${gorunen}»</b> kitaplıkta <b>${top} kez</b> geçti. Ardından en çok şunlar geldi:</p>`+(durum.n===3?`<p class="dip">Bu, trigramın geri çekildiğinde kullandığı tek kelimelik satırdır. Tam trigram satırı için iki kelime yaz.</p>`:"");
+ el("sayacSonuc").innerHTML=baslik+
+  L.slice(0,10).map(([x,c])=>`<div class="krow${x===SON?"":" tikla"}"${x===SON?"":` data-git="${escHTML(x)}"`}><b>${x===SON?"■ <small>cümle biter</small>":escHTML(x)}</b><div class="kbar" style="width:${Math.round(c/mx*140)+4}px"></div><span>${c} kez · %${Math.round(c/top*100)}</span></div>`).join("")+
+  (L.length>10?`<p class="dip">… ve ${L.length-10} farklı kelime daha (her biri daha az)</p>`:"");
+}
+el("sayacSonuc").onclick=e=>{const r=e.target.closest("[data-git]");if(r){
+ const x=r.dataset.git;
+ if(durum.n===3){
+  const p=sayacKelime.split(" ").filter(Boolean);
+  sayacKelime=[...p,x].slice(-2).join(" ");
+ }else sayacKelime=x;
+ el("sayacGiris").value=sayacKelime.split(" ").filter(y=>y!==BAS).join(" ");
+ sayacCiz();
+}};
+el("sayacGiris").oninput=()=>{const w=kelimeler(el("sayacGiris").value);if(w.length)sayacKelime=durum.n===3&&w.length>1?w.slice(-2).join(" "):w[w.length-1];else sayacKelime=durum.n===3?BAS+" "+BAS:BAS;sayacCiz();};
+
+el("izleBtn").onclick=async()=>{
+ const no=++animNo,n=durum.n,ornek=kitaplik().slice(0,6).map(kelimeler).filter(w=>w.length),yerel=new Map(),son=[];
+ animHizli=false;el("anim").hidden=false;el("hizliBtn").hidden=false;el("animSayac").innerHTML="";
+ for(let s=0;s<ornek.length&&!animHizli;s++){
+  const k=[...Array(n-1).fill(BAS),...ornek[s],SON];
+  el("animToklar").innerHTML=k.map(w=>`<span class="tok${w===BAS||w===SON?" ozel":""}">${escHTML(goster(w))}</span>`).join("");
+  const toklar=[...el("animToklar").children];
+  for(let i=n-1;i<k.length;i++){
+   if(no!==animNo||animHizli)break;
+   toklar.forEach((t,j)=>{t.classList.toggle("baglam",j>=i-(n-1)&&j<i);t.classList.toggle("sonraki",j===i);});
+   const once=k.slice(i-(n-1),i).map(goster).join(" "),a=once+" → "+goster(k[i]);
+   yerel.set(a,(yerel.get(a)||0)+1);
+   const yer=son.indexOf(a);if(yer>=0)son.splice(yer,1);son.unshift(a);if(son.length>8)son.pop();
+   el("animYazi").innerHTML=`Cümle ${s+1}/${ornek.length}: «${escHTML(once)}» ardından «${escHTML(goster(k[i]))}» geldi → <b>çentik +1</b>`;
+   el("animSayac").innerHTML=son.map(x=>`<div class="krow"><b>${escHTML(x)}</b><span>${yerel.get(x)} çentik</span></div>`).join("");
+   await uyku(480);
+  }
+  if(no!==animNo)return;
+ }
+ if(no!==animNo)return;
+ el("animYazi").innerHTML=`Bitti. Model kitaplıktaki <b>${model.cumleSay} cümlenin</b> hepsini böyle saydı. <b>Modelin bütün bilgisi bu çentik tablosu</b> — anlamı da dilbilgisini de bilmiyor.`;
+ el("hizliBtn").hidden=true;
+};
+el("hizliBtn").onclick=()=>{animHizli=true;};
+
+function klavyeCiz(){
+ const on=sonCumle(el("klavye").value),t=tahmin(hazirla(on)),ilk3=t.adaylar.slice(0,3);
+ el("oneriler").innerHTML=[0,1,2].map(i=>{const a=ilk3[i];return a?`<button data-oneri="${escHTML(a[0])}">${a[0]===SON?"■ nokta":escHTML(a[0])}</button>`:"<button disabled>—</button>";}).join("");
+ const mx=t.adaylar.length?t.adaylar[0][1]:1;
+ el("adaylar").innerHTML=t.adaylar.slice(0,6).map(([w,c])=>`<div class="krow"><b>${w===SON?"■ <small>cümle biter</small>":escHTML(w)}</b><div class="kbar" style="width:${Math.round(c/mx*140)+4}px"></div><span>${c} / ${t.toplam} · %${Math.round(c/t.toplam*100)}</span></div>`).join("")+
+  (t.adaylar.length>6?`<p class="dip">… ve ${t.adaylar.length-6} aday daha</p>`:"");
+ el("merdiven").innerHTML=t.B.map((x,i)=>{
+  const cls=i===t.kullan?"kullan":i<t.kullan?"yok":"pas";
+  const baglam=x.kel.length?`«${x.kel.map(w=>escHTML(goster(w))).join(" ")}»${x.kel.includes(BAS)?" <small>(▶ = cümle başı)</small>":""}`:"en sık kelimeler";
+  const sonuc=i<t.kullan?"hiç görmedim ✗":i>t.kullan?"gerek kalmadı":x.kel.length?`${x.toplam} kez gördüm ✓ — buna göre öneriyorum`:"hiç ipucu yok; kitaplıkta en sık geçen kelimeleri söylüyorum";
+  return`<div class="basamak ${cls}"><b>${i+1}. basamak</b> · ${x.ad}: ${baglam} → ${sonuc}</div>`;}).join("");
+ const yok=[...new Set(on.filter(w=>!model.sozluk.has(w)))];
+ el("bilinmeyen").innerHTML=yok.length?`Model şu kelimeleri hiç görmedi: ${yok.map(w=>`<b>«${escHTML(w)}»</b>`).join(", ")}`:"";
+}
+function oneriEkle(w){
+ const g=el("klavye");let v=g.value;
+ v=w===SON?v.trimEnd()+". ":(v&&!/\s$/.test(v)?v+" ":v)+w+" ";
+ g.value=v;klavyeCiz();g.focus();
+}
+el("klavye").oninput=klavyeCiz;
+el("klavyeTemizle").onclick=()=>{el("klavye").value="";klavyeCiz();el("klavye").focus();};
+
+el("tamamlaBtn").onclick=async()=>{
+ const g=el("tamamlaGiris").value.trim(),on=sonCumle(g),zar=durum.mod==="zar",r=uret(on,zar);
+ const div=document.createElement("div");div.className="uretim";
+ div.innerHTML=`<div class="cumle">${g?escHTML(g):'<span class="dip">▶</span>'}</div><div><span class="rozet">${zar?"zar at":"en olası"}</span></div>`;
+ el("uretimler").prepend(div);while(el("uretimler").children.length>8)el("uretimler").lastChild.remove();
+ el("tamamlaBtn").disabled=true;
+ const cumle=div.querySelector(".cumle");
+ for(const w of r.yeni){const s=document.createElement("span");s.className="yeni";s.textContent=" "+w;cumle.appendChild(s);await uyku(160);}
+ if(r.son==="bitti"&&r.yeni.length){const s=document.createElement("span");s.className="yeni";s.textContent=".";cumle.appendChild(s);}
+ let ez=ezber([...on,...r.yeni]);if(ez==="tam"&&r.son!=="bitti")ez="parca";
+ const rozet={bitti:r.yeni.length?"■ cümle bitti":"■ model cümleyi burada bitirdi",dongu:"↻ döngüye girdi — aynı kelimeler tekrar ediyor",sinir:"20 kelimede durduruldu",bos:"model hiçbir şey bilmiyor"}[r.son];
+ div.lastChild.insertAdjacentHTML("beforeend",` <span class="rozet${r.son==="dongu"?" dongu":""}">${rozet}</span>`+
+  (ez==="tam"?' <span class="rozet ezber">EZBER — bu cümle kitaplıkta aynen var</span>':ez==="parca"?' <span class="rozet ezber">EZBER — kitaplıktaki bir cümlenin aynı parçası</span>':r.son==="bitti"&&r.yeni.length?' <span class="rozet yeniC">yeni cümle — kitaplıkta yok</span>':""));
+ el("tamamlaBtn").disabled=false;
+};
+el("uretimTemizle").onclick=()=>{el("uretimler").innerHTML="";};
+
+function yarisIptal(m){yaris.aktif=false;el("yarisKart").hidden=true;el("yarisSonuc").hidden=false;el("yarisSonuc").innerHTML=`<p>${m}</p>`;}
+function soruAc(){
+ const S=T[yaris.tema].yaris,q=S[yaris.i];yaris.secim=null;yaris.acik=false;
+ el("yarisSayac").textContent=`${T[yaris.tema].ad} · Soru ${yaris.i+1} / ${S.length}`;
+ el("yarisSoru").innerHTML=`${escHTML(q.on)} <span class="bosluk">?</span>`;
+ el("secenekler").innerHTML=q.s.map(w=>`<button data-secenek="${escHTML(w)}">${escHTML(w)}</button>`).join("");
+ el("yarisAciklama").innerHTML="";el("yarisNot").textContent="";
+ el("modelGosterBtn").disabled=true;el("sonrakiSoruBtn").disabled=true;
+ el("sonrakiSoruBtn").textContent=yaris.i===S.length-1?"Yarışı bitir →":"Sonraki soru →";
+ el("senSkor").textContent=yaris.sen;el("modelSkor").textContent=yaris.mdl;
+}
+function secenekSec(w){
+ if(!yaris.aktif||yaris.acik)return;
+ yaris.secim=w;document.querySelectorAll("#secenekler button").forEach(b=>b.classList.toggle("secili",b.dataset.secenek===w));
+ el("modelGosterBtn").disabled=false;
+}
+el("yarisBtn").onclick=()=>{
+ Object.assign(yaris,{aktif:true,i:0,sen:0,mdl:0,tema:durum.sinav});
+ el("yarisSonuc").hidden=true;el("yarisKart").hidden=false;soruAc();
+ gorunumeGetir(el("yarisKart"));
+};
+el("modelGosterBtn").onclick=()=>{
+ const q=T[yaris.tema].yaris[yaris.i],r=modelSecer(q);
+ yaris.acik=true;if(yaris.secim===q.d)yaris.sen++;if(r.secim===q.d)yaris.mdl++;
+ document.querySelectorAll("#secenekler button").forEach((b,j)=>{
+  const w=q.s[j],etk=[w===yaris.secim?"SEN":"",w===r.secim?"MODEL":""].filter(Boolean).join(" + ");
+  const isaret=w===q.d?"✓ doğru":w===yaris.secim||w===r.secim?"✗ yanlış":"";
+  const detay=[isaret,etk,`${r.sayi[j]} kez`].filter(Boolean).join(" · ");
+  b.classList.remove("secili");b.classList.toggle("dogru",w===q.d);b.classList.toggle("yanlis",w!==q.d&&(w===yaris.secim||w===r.secim));
+  b.disabled=true;
+  b.innerHTML=`${escHTML(w)}<span class="etk">${detay}</span>`;
+ });
+ const x=r.basamak,bag=!x?"":x.kel.length?`«${x.kel.map(w=>escHTML(goster(w))).join(" ")}» ${x.kel.length===2?"ikilisinden":"kelimesinden"} sonra hangisinin kaç kez geldiğine baktı`:"hiçbir bağlam bulamadı; kitaplıkta hangisinin kaç kez geçtiğine baktı";
+ el("yarisAciklama").innerHTML=x?`Model ${bag}: ${q.s.map((w,j)=>`${escHTML(w)} <b>${r.sayi[j]}</b>`).join(" · ")}. ${r.secim?`<b>«${escHTML(r.secim)}»</b> seçti.`:`Berabere kaldı — yarışta karar veremedi, puan alamaz. <span class="dip">Klavye ise beraberlikte alfabetik ilk kelimeyi üstte gösterir.</span>`}`:"Model bu dört kelimenin hiçbirini görmedi — <b>bilmiyorum</b> dedi.";
+ el("yarisNot").textContent=q.not;
+ el("senSkor").textContent=yaris.sen;el("modelSkor").textContent=yaris.mdl;
+ el("modelGosterBtn").disabled=true;el("sonrakiSoruBtn").disabled=false;
+};
+el("sonrakiSoruBtn").onclick=()=>{
+ const S=T[yaris.tema].yaris;
+ if(yaris.i<S.length-1){yaris.i++;soruAc();return;}
+ yaris.aktif=false;el("yarisKart").hidden=true;
+ deftereYaz(sina(yaris.tema),yaris.tema,yaris.sen);
+ const k=el("yarisSonuc");k.hidden=false;
+ k.innerHTML=`<h2>${yaris.sen>yaris.mdl?"Sen kazandın.":yaris.sen<yaris.mdl?"Model kazandı.":"Berabere."}</h2><p>Sen <b>${yaris.sen} / ${S.length}</b> · Model <b>${yaris.mdl} / ${S.length}</b>. Sonuç deney defterine işlendi.</p><p class="dip">Modelin yanıldığı sorulara bak: cevap geride kalan bir kelimeye mi bağlıydı, yoksa model o kelimeleri hiç mi görmemişti?</p>`;
+ gorunumeGetir(k);
+};
+el("sinaBtn").onclick=()=>{
+ const r=sina(durum.sinav);deftereYaz(r,durum.sinav,null);
+ el("sinaSonuc").innerHTML=`<b>${T[durum.sinav].ad} sınavı:</b> ${r.N} kelime tahmin edildi. İlk öneri <b>${r.bir}</b> kez doğru (${yuzde(r.bir,r.N)}); gerçek kelime <b>${r.uc}</b> kez ilk 3 önerinin içindeydi (${yuzde(r.uc,r.N)}). Model <b>${r.geri}</b> kez tam bağlamı hiç görmediği için merdivenden indi. Zar atarak üretilen 20 cümleden <b>${r.ez}</b> tanesi kitaplıkta aynen var. Yarış sorularında model <b>${r.yar} / ${r.yarN}</b>.`;
+};
+function grafikCiz(){
+ el("grafik").hidden=!kayitlar.length;
+ el("grafikIc").innerHTML=kayitlar.map(k=>`<div class="gsut"><div class="ciftler"><i style="height:${Math.max(2,Math.round(k.bir*124))}px" title="İlk öneri %${Math.round(k.bir*100)}"></i><i class="uc" style="height:${Math.max(2,Math.round(k.uc*124))}px" title="İlk 3 öneri %${Math.round(k.uc*100)}"></i></div><small>${k.no}</small></div>`).join("");
+}
+function defterKontrol(){
+ const varmi=el("defter").children.length>0;
+ el("sonSatirSil").disabled=!varmi;el("defterKopyala").disabled=!varmi;el("defterTemizle").disabled=!varmi;
+}
+function deftereYaz(r,tema,sen){
+ kosuNo++;
+ const kendiSay=[...durum.kendi.values()].reduce((s,v)=>s+v,0);
+ const kit=SIRA.filter(t=>durum.temalar.has(t)).map(t=>T[t].ad).join(" + ")||"yalnızca senin cümlelerin";
+ const tr=document.createElement("tr");
+ tr.innerHTML=`<td>${kosuNo}</td><td>${kit}${durum.oran<100?` · %${durum.oran}`:""}${kendiSay?` · +${kendiSay} cümle`:""}</td><td>${durum.n===2?"Bigram":"Trigram"}</td><td>${T[tema].ad}</td><td><b>${yuzde(r.bir,r.N)}</b></td><td>${yuzde(r.uc,r.N)}</td><td>${yuzde(r.geri,r.N)}</td><td>${r.ez} / 20</td><td>${sen!=null?`sen ${sen} · `:""}model ${r.yar} / ${r.yarN}</td>`;
+ el("defter").appendChild(tr);
+ kayitlar.push({no:kosuNo,bir:r.N?r.bir/r.N:0,uc:r.N?r.uc/r.N:0});
+ grafikCiz();defterKontrol();
+}
+el("sonSatirSil").onclick=()=>{
+ const son=el("defter").lastElementChild;if(!son)return;
+ son.remove();kayitlar.pop();kosuNo=Math.max(0,kosuNo-1);grafikCiz();defterKontrol();
+};
+el("defterTemizle").onclick=()=>{
+ if(!el("defter").children.length)return;
+ if(!confirm("Deney defterindeki tüm satırlar silinsin mi?"))return;
+ el("defter").innerHTML="";kayitlar.length=0;kosuNo=0;grafikCiz();defterKontrol();
+};
+el("defterKopyala").onclick=async e=>{
+ const btn=e.currentTarget,eski=btn.textContent;
+ const baslik=[...document.querySelectorAll(".defter thead th")].map(x=>x.textContent.trim()).join("\t");
+ const satirlar=[...el("defter").rows].map(tr=>[...tr.cells].map(td=>td.innerText.trim()).join("\t"));
+ const metin=[baslik,...satirlar].join("\n");
+ let ok=false;
+ try{await navigator.clipboard.writeText(metin);ok=true;}catch{}
+ if(!ok){
+  const t=document.createElement("textarea");t.value=metin;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.focus();t.select();
+  try{ok=document.execCommand("copy");}catch{}
+  t.remove();
+ }
+ btn.textContent=ok?"Kopyalandı ✓":"Kopyalanamadı";
+ setTimeout(()=>{btn.textContent=eski;},1600);
+};
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+ if(d.tema){
+  if(durum.temalar.has(d.tema)){
+   if(durum.temalar.size===1&&!durum.kendi.size){uyari("En az bir raf seçili kalmalı — ya da önce kendi cümleni ekle.");return;}
+   durum.temalar.delete(d.tema);
+  }else durum.temalar.add(d.tema);
+  yeniden();
+ }else if(d.oran){durum.oran=+d.oran;yeniden();}
+ else if(d.n){durum.n=+d.n;yeniden();}
+ else if(d.kendi){
+  const[m]=[...durum.kendi][+d.kendi];
+  if(d.is==="art")durum.kendi.set(m,durum.kendi.get(m)+1);
+  else{durum.kendi.delete(m);if(!durum.kendi.size&&!durum.temalar.size){durum.temalar.add("masal");uyari("Kitaplık boş kalmasın diye Masallar rafı geri açıldı.");}}
+  yeniden();
+ }
+ else if(d.mod){durum.mod=d.mod;ayarCiz();}
+ else if(d.sinav){durum.sinav=d.sinav;if(yaris.aktif)yarisIptal("Sınav değişti — yarış durduruldu.");ayarCiz();}
+ else if(d.oneri!=null)oneriEkle(d.oneri);
+ else if(d.ornek!=null){el("klavye").value=d.ornek+" ";klavyeCiz();el("klavye").focus();}
+ else if(d.sayac!=null){sayacKelime=d.sayac;el("sayacGiris").value=d.sayac.split(" ").filter(x=>x!==BAS).join(" ");sayacCiz();}
+ else if(d.secenek!=null)secenekSec(d.secenek);
+});
+let perdeZoom=1;
+document.addEventListener("click",e=>{
+ const z=e.target.closest("[data-zoom]");if(!z)return;
+ perdeZoom=Math.max(.7,Math.min(1.8,Math.round((perdeZoom+.1*Number(z.dataset.zoom))*10)/10));
+ document.body.style.zoom=perdeZoom;
+ document.querySelector(".zoomPct").textContent="%"+Math.round(perdeZoom*100);});
+window.addEventListener("beforeunload",e=>{
+ if(el("defter").children.length||el("deneyNot").value.trim()){e.preventDefault();e.returnValue="";}
+});
+el("sinavlar").innerHTML=SIRA.map(t=>`<button data-sinav="${t}">${T[t].ad}</button>`).join("");
+el("ornekler").innerHTML=VERI.ornekler.map(o=>`<button data-ornek="${escHTML(o)}">${escHTML(o)}</button>`).join("");
+defterKontrol();
+yeniden();
+</script>
+</body>
+</html>
