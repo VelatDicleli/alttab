@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Akış Makinesi</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f3e8;--ink:#2b2118;--rule:#b9b09b;--tik:#b5372c;--duz:#2e7d52;--mavi:#2c5d8a;--mor:#75508a;--accent:#e4dcc4}
+body{margin:0;color:var(--ink);font:17px/1.5 Georgia,serif;background:var(--paper)}
+main{max-width:1120px;margin:auto;padding:18px clamp(14px,4vw,54px) 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px double var(--ink);padding-bottom:10px;flex-wrap:wrap}
+h1{font:normal clamp(40px,7vw,74px)/1 Georgia,serif;letter-spacing:-.05em;margin:20px 0 5px}
+h2,p{margin:5px 0 12px}h2{font-size:1.3rem}
+h3{margin:0}
+.tag,small,button,.miniEtik,.tur,.rozet{font:700 .84rem/1.4 "Trebuchet MS",sans-serif}
+.tag{text-transform:uppercase;letter-spacing:.12em;color:var(--tik)}
+.navlar{display:flex;gap:6px}
+.navlar a{font:700 .95rem "Trebuchet MS",sans-serif;border:1.5px solid var(--ink);border-radius:999px;padding:8px 17px;text-decoration:none;color:var(--ink)}
+.navlar a:hover{background:var(--accent)}.navlar a.aktif{background:var(--ink);color:var(--paper)}
+.hizliNav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.hizliNav a{font:700 .78rem "Trebuchet MS",sans-serif;text-decoration:none;color:var(--mavi);border:1px solid var(--rule);border-radius:999px;background:#fffdf6;padding:5px 10px}
+.hizliNav a:hover{background:var(--accent);color:var(--ink)}
+.zoom{display:flex;gap:6px;align-items:center}
+.zoom button{border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);padding:8px 14px;cursor:pointer;font:700 .95rem "Trebuchet MS",sans-serif}
+.zoom span{min-width:44px;text-align:center}
+button{border:1px solid var(--ink);border-radius:5px;background:var(--paper);color:inherit;padding:9px 12px;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.ana,button.secili{background:var(--ink);color:var(--paper)}
+button.ana:hover:not(:disabled),button.secili:hover:not(:disabled){background:#4a3f33}
+section{border:1px solid var(--rule);background:#fffdf6;margin:18px 0;padding:16px 18px;border-top:4px solid var(--ink)}
+.secUst{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.secUst h2{margin:0}
+.ustBtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dip{color:#6f675c;font-size:.85rem}
+.uyari{border-left:3px solid var(--tik);padding-left:10px;color:#5c5546;margin:8px 0;min-height:1.4em}
+.iyi{border-left-color:var(--duz)}
+.rehber{border-top-color:var(--mavi);background:#f8fbfd}
+.rehber summary{cursor:pointer;font:700 1rem "Trebuchet MS",sans-serif;color:var(--mavi)}
+.rehber ol{margin:8px 0 8px 22px;padding:0}
+.rehber li{margin:4px 0}
+.modelKutu{border:1px dashed var(--rule);background:#fff;border-radius:6px;padding:8px 10px;margin:10px 0;font-size:.9rem}
+.modelKutu summary{cursor:pointer;font:700 .82rem "Trebuchet MS",sans-serif;color:var(--mavi)}
+.formula{font:700 .88rem/1.5 Consolas,monospace;background:#f4efe0;border-radius:5px;padding:8px;display:block;margin:8px 0;overflow-x:auto}
+.katalogArac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.turFiltreleri{display:flex;gap:5px;flex-wrap:wrap}
+.turFiltreleri button{padding:7px 10px;font-size:.78rem}
+#ara{flex:1;min-width:180px;max-width:330px;font:15px/1.4 "Trebuchet MS",sans-serif}
+.katalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:900px){.katalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.katalog{grid-template-columns:1fr}}
+.mkart{border:1px solid var(--rule);background:#fff;padding:10px;border-radius:6px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.mkart.secili{border:2px solid var(--duz);background:#f2f8f3;padding:9px}
+.mkart h3{font-size:1.02rem;line-height:1.25}
+.mUst{display:flex;justify-content:space-between;gap:8px;color:#6f675c;align-items:center}
+.tur{border:1px solid var(--rule);border-radius:999px;padding:2px 8px;font-size:.72rem;background:#f8f4e9;white-space:nowrap}
+.kune{font:600 .78rem/1.35 "Trebuchet MS",sans-serif;color:#6f675c}
+.ozsatir{display:grid;grid-template-columns:58px 1fr 20px;gap:6px;align-items:center;font:600 .72rem "Trebuchet MS",sans-serif;color:#6f675c}
+.ozbar{height:7px;background:#eee7d5;border-radius:5px;overflow:hidden}
+.ozbar i{display:block;height:100%;background:var(--mavi);border-radius:5px}
+.etiketler{display:flex;flex-wrap:wrap;gap:4px}
+.miniEtik{border:1px solid var(--rule);border-radius:999px;padding:2px 7px;background:#f8f4e9;color:#5c5546;font-size:.7rem}
+.ozdetay{font-size:.8rem}
+.ozdetay summary{cursor:pointer;color:var(--mavi);font:700 .72rem "Trebuchet MS",sans-serif}
+.ozdetay[open]{border-top:1px dashed var(--rule);padding-top:5px}
+.begenBtn{margin-top:auto;padding:7px 9px;font-size:.82rem}
+.secili .begenBtn{background:var(--duz);border-color:var(--duz);color:#fff}
+.begenmeBtn{padding:5px 8px;font-size:.72rem;border-color:#b3543f;color:#b3543f}
+.disli .begenmeBtn{background:#b3543f;border-color:#b3543f;color:#fff}
+.mkart.disli{opacity:.72;border-color:#b3543f}
+.mkart.disli .begenBtn{opacity:.55}
+.ozetKutu{border:1px solid var(--ink);background:#fdfaf1;padding:12px;margin:12px 0;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.ozetKutu b{font:700 .9rem "Trebuchet MS",sans-serif}
+.profilDuzen{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+@media(max-width:760px){.profilDuzen{grid-template-columns:1fr}}
+.profilSatir{display:grid;grid-template-columns:78px 1fr 46px;align-items:center;gap:8px;padding:4px 0;font-size:.95rem}
+.profilSatir b{font-weight:400}
+.pbar{height:14px;background:#eee7d5;border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--mavi);border-radius:4px;transition:width .2s}
+.bilgiKart{border:1px solid var(--rule);background:#fff;padding:12px;border-radius:6px}
+.algoritma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:900px){.algoritma{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.algoritma{grid-template-columns:1fr}}
+.ayar{border:1px solid var(--rule);background:#fff;padding:10px;border-radius:6px}
+.ayar label{display:flex;justify-content:space-between;font:700 .82rem "Trebuchet MS",sans-serif;margin-bottom:5px}
+.ayar input{width:100%;accent-color:var(--ink)}
+.ayar small{display:block;color:#6f675c;font-size:.72rem;margin-top:4px}
+.akislar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:900px){.akislar{grid-template-columns:1fr}}
+.akisSutun{border:1px solid var(--rule);background:#fff;border-radius:7px;padding:10px;min-width:0}
+.akisSutun.kisisel{border:2px solid var(--ink);background:#fffdf6}
+.akisSutun h3{font:700 .9rem "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#6b6154;margin-bottom:8px}
+.akisKart{border-bottom:1px dashed var(--rule);padding:8px 0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+.akisKart:last-child{border-bottom:0}
+.sira{font:700 .9rem "Trebuchet MS",sans-serif;color:#8a8272}
+.akisBaslik{font-weight:700;line-height:1.25}
+.akisAlt{font:600 .76rem "Trebuchet MS",sans-serif;color:#6f675c;margin-top:2px}
+.skorCips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.rozet{padding:2px 6px;border-radius:3px;font-size:.68rem;background:#efece2;color:#6b6154}
+.rozet.zevk{background:#dfeaf4;color:var(--mavi)}
+.rozet.sinif{background:#eadff0;color:var(--mor)}
+.rozet.pop{background:#f7dfd9;color:var(--tik)}
+.rozet.kesif{background:#dff0e5;color:var(--duz)}
+details.why{margin-top:5px;font-size:.82rem}
+details.why summary{cursor:pointer;color:var(--mavi);font:700 .74rem "Trebuchet MS",sans-serif}
+.whyTablo{margin-top:5px;display:grid;gap:3px}
+.whySatir{display:grid;grid-template-columns:86px 1fr 42px;gap:5px;align-items:center;font:600 .72rem "Trebuchet MS",sans-serif}
+.whyBar{height:7px;background:#eee7d5;border-radius:3px;overflow:hidden}
+.whyBar i{display:block;height:100%;background:var(--mavi)}
+.sinifDuzen{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+@media(max-width:820px){.sinifDuzen{grid-template-columns:1fr}}
+.ogrSatir{display:grid;grid-template-columns:112px 1fr 48px;gap:8px;align-items:center;border-bottom:1px dashed var(--rule);padding:7px 0;font-size:.94rem}
+.ogrSatir small{grid-column:2/4;color:#6f675c}
+.kaynakEtik{font:700 .62rem "Trebuchet MS",sans-serif;border:1px solid var(--rule);border-radius:999px;padding:1px 5px;margin-left:4px;background:#f8f4e9;color:#6f675c}
+.obar{height:12px;background:#eee7d5;border-radius:4px;overflow:hidden}
+.obar i{display:block;height:100%;background:var(--mor)}
+.kodAlani{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+input[type=text]{font:15px/1.4 Consolas,monospace;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink);min-width:0}
+.kodAlani input{flex:1;min-width:180px}
+.arkadasListe{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.arkadasCip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:999px;background:#f8f4e9;padding:3px 4px 3px 9px;font:700 .76rem "Trebuchet MS",sans-serif}
+.arkadasCip button{border-radius:999px;padding:1px 7px;font-size:.74rem;line-height:1.4}
+.medyaBtn{padding:7px 9px;font-size:.78rem;border-color:var(--mavi);color:var(--mavi)}
+.medyaPerde{position:fixed;inset:0;z-index:50;background:rgba(28,22,16,.68);display:flex;align-items:center;justify-content:center;padding:20px}
+.medyaPerde[hidden]{display:none}
+.medyaPanel{width:min(920px,100%);max-height:94vh;overflow:auto;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:14px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.videoCerceve{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:6px;overflow:hidden;margin:8px 0}
+.videoCerceve iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.medyaYedek{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px;color:#fff;background:linear-gradient(135deg,#202532,#101116)}
+.medyaYedek span{font-size:.86rem;color:#d9dde7;max-width:640px}
+.videoCerceve.sesModu{aspect-ratio:auto;height:175px;min-height:0;background:#f7f7f9}
+.medyaAcBtn{display:inline-block;background:#fff;color:#111!important;text-decoration:none;border-radius:999px;padding:9px 15px;font:800 .9rem "Trebuchet MS",sans-serif}
+.medyaLink{font:700 .82rem "Trebuchet MS",sans-serif;color:var(--mavi)}
+.ozelEkle{border:1px dashed var(--rule);border-radius:6px;padding:8px 10px;margin:10px 0;background:#fff}
+.ozelEkle summary{cursor:pointer;font:700 .9rem "Trebuchet MS",sans-serif;color:var(--mavi)}
+.ozelForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:8px}
+.ozelForm label{font:600 .78rem "Trebuchet MS",sans-serif;display:flex;flex-direction:column;gap:3px}
+.ozelForm input,.ozelForm select{font:400 .88rem "Trebuchet MS",sans-serif;padding:6px 8px;border:1px solid var(--rule);border-radius:5px;background:var(--paper)}
+.ozelForm input[type=range]{padding:0}
+.ozOzluk{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;border-top:1px solid var(--rule);padding-top:8px}
+.ozOz span{display:flex;justify-content:space-between}
+.ozelFormAlt{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ozelDurum:empty{border:0;min-height:0;padding:0}
+.ozelRozet{display:inline-block;background:var(--mavi);color:#fff;border-radius:999px;font:700 .62rem "Trebuchet MS",sans-serif;padding:2px 8px;margin-left:5px;vertical-align:middle}
+.ozelKaldirBtn{border-color:#b3543f;color:#b3543f;font-size:.72rem;padding:5px 8px}
+.simKart{border:1px solid var(--rule);background:#fff;padding:12px;border-radius:6px;margin-top:10px}
+table.defter{width:100%;border-collapse:collapse;font-size:.92rem}
+.defter th,.defter td{border-bottom:1px dashed var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+.defter th{font:700 .74rem "Trebuchet MS",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b6154}
+textarea{width:100%;min-height:70px;font:16px/1.5 Georgia,serif;border:1px solid var(--rule);border-radius:5px;background:#fffdf6;padding:8px;color:var(--ink)}
+.aciklamaListesi{margin:8px 0 0;padding-left:20px}
+.aciklamaListesi li{margin:4px 0}
+@media(max-width:600px){
+ main{padding:12px 10px 36px}
+ header{align-items:flex-start;gap:8px}
+ header>.tag{font-size:.72rem}
+ h1{font-size:clamp(33px,11vw,42px);margin-top:14px}
+ .navlar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+ .navlar::-webkit-scrollbar{display:none}
+ .navlar a{white-space:nowrap;padding:7px 13px;font-size:.8rem}
+ .hizliNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}
+ .hizliNav::-webkit-scrollbar{display:none}
+ .hizliNav a{white-space:nowrap}
+ .zoom button{padding:7px 11px}
+ section{padding:13px 11px;margin:13px 0}
+ .ustBtns button{padding:8px 10px;font-size:.78rem}
+ table.defter{font-size:.8rem;display:block;overflow-x:auto;white-space:nowrap}
+ textarea{font-size:16px}
+ .medyaPerde{padding:7px}
+ .medyaPanel{padding:10px}
+ .profilSatir{grid-template-columns:68px 1fr 40px;font-size:.86rem}
+ .ogrSatir{grid-template-columns:92px 1fr 42px;font-size:.86rem}
+ #ara{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+@media(max-width:650px){[data-zoom],.zoomPct{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">Öneri sistemleri</span><nav class="navlar"><a href="../index.html">← Atölyeler</a><a href="index.html" class="aktif">Akış Makinesi</a></nav><div class="zoom"><button data-zoom="-1" aria-label="Küçült">−</button><span class="zoomPct">%100</span><button data-zoom="1" aria-label="Büyüt">+</button></div></header>
+<h1>Akış Makinesi.</h1>
+<p>Karşındaki akış tesadüfen böyle sıralanmıyor. Beğenilerin, sınıf arkadaşlarının beğenileri, popülerlik ve biraz keşif bir araya gelip sırayı belirliyor. Bu atölyede katalog gerçek filmlerden, şarkılardan, belgesellerden ve eğitim kanallarından oluşur; makineyi <b>sen</b> eğitirsin.</p>
+<nav class="hizliNav" aria-label="Sayfa içi gezinme"><a href="#perde1">1 Katalog</a><a href="#perde2">2 Profil</a><a href="#perde3">3 Akış</a><a href="#perde4">4 Sınıf</a><a href="#perde5">5 Geri besleme</a></nav>
+
+<section class="rehber">
+ <details>
+  <summary>90 dakikalık öğretmen anlatımı ve veri notu</summary>
+  <h3>Öğrenme hedefleri</h3>
+  <ul class="aciklamaListesi">
+   <li>Öğrenci, bir öneri sisteminin en az dört sinyalini (zevk, benzer kullanıcılar, popülerlik, keşif) adlandırır ve etkisini gösterir.</li>
+   <li>Kişisel profilin “niyet okuma” değil, beğenilen içeriklerdeki etiketlerin matematiksel özeti olduğunu açıklar.</li>
+   <li>Filtre balonu, popülerlik tuzağı, soğuk başlangıç ve geri besleme döngüsü kavramlarını örneklerle yorumlar.</li>
+   <li>İşbirlikçi filtrelemenin gücünü ve mahremiyet/veri sınırlarını tartışır.</li>
+  </ul>
+  <h3>90 dakikalık ders akışı</h3>
+  <table class="defter"><thead><tr><th>Süre</th><th>Etkinlik</th><th>Öğretmen anlatımı / sorular</th></tr></thead><tbody>
+   <tr><td>0-5</td><td>Açılış kancası</td><td>“Bir uygulama neden bazı şeyleri en üste koyar? Bu karar gerçekten senin kararın mı?” Sayfayı hiç beğeni olmadan gösterin; kişisel akışın tamamen kişisel olamayacağını fark ettirin.</td></tr>
+   <tr><td>5-12</td><td>Katalog ve medya tanıtımı</td><td>Bir film ve bir müzik önizlemesi açın. “Makine filmi izlemiyor, müziği dinlemiyor; künye, etiket ve davranış verisi görüyor.” Tür filtrelerini ve arama kutusunu gösterin.</td></tr>
+   <tr><td>12-20</td><td>Soğuk başlangıç deneyi</td><td>Herkes en az 3, en çok 6 içerik beğensin; isteyen “+ Kendi içeriğini ekle” ile katalogda olmayan bir eseri özellik puanlarıyla eklesin. “Sıfır beğenide sistem ne biliyordu? Beğenince ne değişti?” Hazır profil kullananlarla kendi seçimini yapanları karşılaştırın.</td></tr>
+   <tr><td>20-28</td><td>Zevk profili okuma</td><td>Çubukları birlikte okuyun. “En yüksek özellik senin kişiliğin mi, yoksa seçtiğin kartların etiketi mi?” Tek bir beğeninin profili nasıl sürüklediğini bir öğrenci örneğinde gösterin.</td></tr>
+   <tr><td>28-38</td><td>Üç akışı karşılaştırma</td><td>Yayın yılı, popüler akış ve kişisel akışın ilk üç sırasını tahtaya yazdırın. “Neden aynı katalog üç farklı sıraya dönüştü?” İlk deney defteri satırını ekletin.</td></tr>
+   <tr><td>38-50</td><td>Deney 1: Popülerlik tuzağı ve filtre balonu</td><td>Önce “popülerlik tuzağı”, sonra “filtre balonu” çalıştırın. Her seferinde ilk üç öneriyi ve çeşitliliği deftere ekletin. “Çeşitlilik azaldı mı? Bunun kullanıcıya ve kültüre maliyeti ne?”</td></tr>
+   <tr><td>50-62</td><td>Deney 2: İşbirlikçi filtreleme</td><td>Öğrenciler kodlarını en az iki arkadaşıyla paylaşsın. Örnek sınıfı kapatıp yalnızca gerçek kodlarla deney yapın. “Sana benzeyen biri neyi beğendiyse sistem neden onu sana öneriyor?” Benzerlik çubuklarını yorumlatın.</td></tr>
+   <tr><td>62-72</td><td>Geri besleme döngüsü</td><td>5 tur simülasyonu çalıştırın. “Akış zevki yansıtıyor mu, zevki değiştiriyor mu? İzlemek beğenmek midir?” Simülasyonun kasıtlı basitleştirme olduğunu vurgulayın.</td></tr>
+   <tr><td>72-82</td><td>Gerçek dünya ve eleştirel okuma</td><td>“Gerçek platformlarda hangi ek sinyaller olabilir?” İzlenme süresi, duraklatma, atlama, abonelik, reklam, yaş güvenliği ve moderasyonu tartışın. Popülerliğin her zaman kalite demek olmadığını örnekletin.</td></tr>
+   <tr><td>82-88</td><td>Küçük grup sunumu</td><td>2-3 kişilik gruplar defterlerinden en ilginç karşılaştırmayı anlatsın: hangi ayar, ne değişti, neden?</td></tr>
+   <tr><td>88-90</td><td>Çıkış bileti</td><td>Herkes yazsın: (1) iki öneri sinyali, (2) filtre balonunun bir riski, (3) daha sağlıklı akış için algoritmada değiştireceği bir şey.</td></tr>
+  </tbody></table>
+  <h3>Olası yanlış anlamalar</h3>
+  <ul class="aciklamaListesi">
+   <li>“Makine beni tanıyor” → Hayır; yalnızca bu küçük katalogdaki seçimlerin özellik toplamını kullanıyor.</li>
+   <li>“Popüler olan en iyidir” → Popülerlik yalnızca bir sinyaldir; kalite, yaş uygunluğu veya kişisel ihtiyaçla aynı şey değildir.</li>
+   <li>“İzlenen her şey beğenilmiştir” → Simülasyonda döngüyü göstermek için böyle varsayıyoruz; gerçekte izlemek, bitirmek ve beğenmek farklı davranışlardır.</li>
+   <li>“Öneri tarafsızdır” → Sinyal seçimi, ağırlıklar ve katalog kararları sonucu değiştirir.</li>
+  </ul>
+  <h3>Hazırlık ve güvenlik</h3>
+  <ul class="aciklamaListesi">
+   <li>Ders öncesi projektörde interneti ve gömülü medya oynatmayı deneyin. Medya önizlemeleri internet gerektirir; algoritma deneyleri çevrimdışı da çalışır. YouTube güvenlik nedeniyle <code>file://</code> ile açılan sayfada gömülü oynatıcıyı engelleyebilir; bu durumda önizleme YouTube sekmesinde açılır. Projeksiyonda gömülü oynatma için klasördeki <code>medya-sunucusu.py</code> dosyasını çalıştırabilirsiniz; betik boş bir yerel kapı seçip tarayıcıyı doğru adreste açar. Alternatif olarak klasörde <code>python -m http.server 8765 --bind 127.0.0.1</code> çalıştırıp <code>http://127.0.0.1:8765/index.html</code> adresini açabilirsiniz.</li>
+   <li>Öğrenciler gerçek adlarını yazmak zorunda değildir; takma ad kullanılabilir. Kodlar yalnızca katalog numaralarını taşır, ancak yine de sınıf dışında paylaşılmamalıdır.</li>
+   <li>YouTube/Spotify gibi platformlarda okul filtreleri ve yaş politikaları geçerlidir. Öğretmen hangi önizlemenin açılacağını kontrol etmelidir.</li>
+  </ul>
+  <p class="dip"><b>Gerçeklik notu:</b> Eser adları, sanatçı/yapım bilgileri ve yıllar gerçek künyelerdir. Özellik puanları (0-5) ve popülerlik puanları (0-100) ders için sadeleştirilmiş insan etiketleridir; gerçek platformlarda bu sinyaller çok daha fazla kullanıcı davranışından sürekli hesaplanır. Telif nedeniyle ticari filmlerin ve şarkıların tamamı projeye kopyalanamaz; gömülü medya yalnızca yayıncının izin verdiği fragman/temsilî video veya Apple Music/iTunes tarafından sunulan yaklaşık 30 saniyelik müzik önizlemesidir.</p>
+ </details>
+</section>
+
+<section id="perde1">
+ <div class="secUst"><h2>1. Katalog masası — zevkini öğret</h2>
+  <div class="ustBtns"><span id="hazirlar" class="ustBtns"></span><button id="sifirla">Baştan başla</button></div></div>
+ <p class="dip">En az üç içerik beğen. “Beğenmedim” düğmesi olumsuz sinyaldir: o içeriğin özellikleri zevk profilinden çıkarılır ve içerik kişisel akışa bir daha önerilmez. Veriler yalnızca bu cihazda kalır. Popülerlik değeri gerçek ölçüm değil, 0-100 arası derslik katalog puanıdır. Medya düğmeleri telif nedeniyle eserlerin tamamını değil, internet üzerinden resmî/yetkili fragman, temsilî video veya yaklaşık 30 saniyelik müzik önizlemesini açar; algoritma deneyleri internet olmadan da çalışır.</p>
+ <div class="katalogArac">
+  <div class="turFiltreleri" role="group" aria-label="Tür filtresi"><button data-tur-filtre="hepsi" class="secili">Tümü</button><button data-tur-filtre="film">Film</button><button data-tur-filtre="muzik">Müzik</button><button data-tur-filtre="belgesel">Belgesel</button><button data-tur-filtre="video">Video/kanal</button></div>
+  <input id="ara" type="text" placeholder="Ara: film, şarkı, sanatçı, kanal..." aria-label="Katalogda ara">
+  <span id="katalogSayac" class="dip" aria-live="polite"></span>
+ </div>
+ <div class="ozetKutu"><b id="begeniDurum" aria-live="polite">0 içerik beğenildi</b><span class="dip" id="baslangicNot">Makine henüz seni tanımıyor. Buna “soğuk başlangıç” denir.</span></div>
+ <details class="ozelEkle" id="ozelEkleKutu">
+  <summary>+ Kendi içeriğini ekle — katalogda olmayan film, şarkı ya da kanal</summary>
+  <p class="dip">Sevdiğin bir şey katalogda yok mu? Adını yaz, özellik puanlarını <b>sen</b> ver, istersen YouTube veya Apple Music bağlantısı ekle. Makine onu da aynı kurallarla sıralar; böylece “algoritma benim zevkimi tanıyor mu?” sorusunu kendi içeriğinle deneyebilirsin. Eklediklerin yalnızca bu cihazda kalır ve arkadaş koduna <b>girmez</b>; kod yalnızca herkeste ortak olan kataloğu taşır.</p>
+  <div class="ozelForm">
+   <label>İçerik adı<input id="ozAd" type="text" maxlength="60" placeholder="Örn. Sevdiğim bir şarkı"></label>
+   <label>Tür<select id="ozTur"><option value="film">Film</option><option value="muzik" selected>Müzik</option><option value="belgesel">Belgesel</option><option value="video">Video/kanal</option></select></label>
+   <label>Yapımcı / sanatçı / kanal<input id="ozSahip" type="text" maxlength="60" placeholder="İsteğe bağlı"></label>
+   <label>Yıl<input id="ozYil" type="number" min="1800" max="2030" step="1"></label>
+   <label>Popülerlik tahminin: <b><span id="ozPopDeger">50</span>/100</b><input id="ozPop" type="range" min="0" max="100" step="1" value="50"></label>
+   <label>Medya bağlantısı (isteğe bağlı)<input id="ozMedya" type="text" placeholder="https://youtube.com/... veya music.apple.com/..."></label>
+   <div class="ozOzluk" id="ozOzluk"></div>
+   <div class="ozelFormAlt"><button id="ozelEkleBtn" class="ana">Kataloğa ekle</button><span id="ozelDurum" class="uyari" aria-live="polite"></span></div>
+  </div>
+ </details>
+ <div class="katalog" id="katalog"></div>
+</section>
+
+<section id="perde2">
+ <h2>2. Zevk profilin — makine ne öğrendi?</h2>
+ <p class="dip">Makine beğenilerini tek tek ezberlemekten çok, onların ortak özelliklerini toplar. Bu çubuklar onun senden çıkardığı basit zevk profilidir.</p>
+ <div class="profilDuzen">
+  <div class="bilgiKart" id="profilKart"></div>
+  <div class="bilgiKart">
+   <h3>Bu ne demek?</h3>
+   <p id="profilYorum" class="dip" aria-live="polite"></p>
+   <ul class="aciklamaListesi">
+    <li>Hiç beğeni yoksa kişisel öneri yapamaz; popülerliğe veya keşif sinyaline düşer.</li>
+    <li>“Beğenmedim” özellikleri profilden çıkarır; gerçek platformlarda “ilgilenmiyorum” sinyalinin basit halidir.</li>
+    <li>Az beğeni varsa tek bir seçim profili fazla etkileyebilir.</li>
+    <li>Profil senin niyetini okumaz; yalnızca seçtiğin kartlardaki özellikleri toplar.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="perde3">
+ <div class="secUst"><h2>3. Akış masası — aynı katalog, farklı sıra</h2><div class="ustBtns"><button id="kesifZar">Keşif zarını yeniden at</button><button id="deftereEkle" class="ana">Deftere ekle</button></div></div>
+ <p class="dip">Ayarları değiştir, kişisel akışın nasıl daraldığını ya da zenginleştiğini izle. Beğendiğin kartlar kişisel akışta tekrar önerilmez; sistem yeni içerik seçer. Her kartın altındaki “Neden?” açıklaması puanı oluşturan parçaları gösterir.</p>
+ <details class="modelKutu">
+  <summary>Puan formülü ve modelin sınırları</summary>
+  <span class="formula">puan = (zevk benzerliği × ağırlık + sınıf etkisi × ağırlık + popülerlik × ağırlık + keşif × ağırlık) ÷ toplam ağırlık</span>
+  <ul class="aciklamaListesi">
+   <li>Zevk benzerliği: senin özellik toplamınla içeriğin özellikleri arasındaki kosinüs benzerliği. “Bilim” etiketi burada öğretici bilim/mühendislik içeriğini temsil eder; yalnızca bilim kurgu sahnesi olan filmlere daha düşük puan verilmiştir.</li>
+   <li>Sınıf etkisi: sana benzeyen profillerin bu içeriği beğenme oranı; hazır örnekler kapatılıp yalnızca gerçek arkadaş kodları kullanılabilir.</li>
+   <li>Keşif: her içerik için zar numarasına bağlı, tekrarlanabilir rastgele bir değerdir. Böylece deneyler sınıfta karşılaştırılabilir.</li>
+   <li>Bu model gerçek bir platformun çok basitleştirilmiş halidir; izlenme süresi, kapatma, reklam, bildirim ve güvenlik kuralları burada yoktur.</li>
+  </ul>
+ </details>
+ <div class="ustBtns" id="deneyler"></div>
+ <p id="deneyNotu" class="dip">Hazır deneyler yalnızca algoritma ağırlıklarını değiştirir; beğenilerin aynı kalır. Böylece sonucu karşılaştırabilirsin.</p>
+ <p id="agirlikUyari" class="uyari" hidden></p>
+ <div class="algoritma" id="ayarlar"></div>
+ <div class="akislar">
+  <div class="akisSutun"><h3>Yayın yılına göre</h3><div id="akisZaman"></div></div>
+  <div class="akisSutun"><h3>Popüler akış</h3><div id="akisPop"></div></div>
+  <div class="akisSutun kisisel"><h3>Senin kişisel akışın</h3><div id="akisKisi"></div></div>
+ </div>
+</section>
+
+<section id="perde4">
+ <div class="secUst"><h2>4. Sınıf masası — sana benzeyenler</h2><button id="ornekSinifToggle">Örnek sınıfı kapat</button></div>
+ <p class="dip">Makine yalnızca senin beğenilerine bakmaz; ortak beğenilerinize göre sana benzeyen kişilerin seçimlerini de hesaba katabilir. Buna gerçek uygulamalarda <i>işbirlikçi filtreleme</i> denir. Hazır örnek profiller gerçek öğrenci verisi değildir; onları kapatabilirsin. Gerçek sınıf deneyi için arkadaşlarının beğeni kodlarını ekle. Sunucu yoktur; kodlar cihazlar arasında elle taşınır.</p>
+ <div class="sinifDuzen">
+  <div class="bilgiKart"><h3>Sınıf benzerlikleri</h3><div id="sinifListe"></div></div>
+  <div class="bilgiKart">
+   <h3>Arkadaşlarınla karşılaştır</h3>
+   <p class="dip">Kendi beğeni kodunu kopyala. Arkadaşının kodunu ve adını eklersen profili bu cihazda sınıf masasına katılır. Kod, o andaki beğenilerin kopyasıdır; arkadaşın beğenilerini değiştirirse yeni kod gerekir. Kod yalnızca ortak kataloğu taşır; senin eklediğin özel içerikler karşı tarafa geçmez. En fazla 8 arkadaş ekleyebilirsin.</p>
+   <label class="dip" for="kendiKod">Senin kodun</label>
+   <div class="kodAlani"><input id="kendiKod" type="text" readonly><button id="kodKopyala">Kopyala</button></div>
+   <label class="dip" for="arkadasAd" style="display:block;margin-top:12px">Arkadaş adı (isteğe bağlı)</label>
+   <div class="kodAlani"><input id="arkadasAd" type="text" maxlength="24" placeholder="Örn. Ecrin"></div>
+   <label class="dip" for="arkadasKod" style="display:block;margin-top:8px">Arkadaş kodu</label>
+   <div class="kodAlani"><input id="arkadasKod" type="text" placeholder="AKIS2-..."><button id="arkadasEkle">Ekle</button><button id="arkadasKaldir" disabled>Tümünü kaldır</button></div>
+   <div id="arkadasListe" class="arkadasListe" aria-live="polite"></div>
+   <p id="kodDurum" class="uyari" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
+<section id="perde5">
+ <div class="secUst"><h2>5. Geri besleme deneyi — akış zevki değiştirir mi?</h2><button id="simule" class="ana">5 turu simüle et</button></div>
+ <p class="dip">Kasıtlı olarak basit bir varsayım: her turda kişisel akışın en üstündeki iki yeni içerik izlenir ve beğenilmiş sayılır. Bu gerçek bir kullanıcı ölçümü değildir; gerçekte izlemek beğenmek anlamına gelmez. Amaç, önerinin yeni beğeniyi, yeni beğeninin de sonraki öneriyi beslediği döngüyü görmektir.</p>
+ <div id="simSonuc" class="simKart" hidden></div>
+</section>
+
+<section>
+ <div class="secUst"><h2>Deney defteri</h2><div class="ustBtns"><button id="defterKopyala">Defteri kopyala</button><button id="sonSatirSil">Son satırı sil</button><button id="defterTemizle">Temizle</button></div></div>
+ <table class="defter"><thead><tr><th>Koşu</th><th>Ayarlar</th><th>İlk üç öneri</th><th>Çeşitlilik</th><th>Gözlem</th></tr></thead><tbody id="defter"></tbody></table>
+ <p class="dip" style="margin-top:10px">Hipotez ve notların (bu cihazda otomatik saklanır):</p>
+ <textarea id="deneyNot" placeholder="Örn: keşif sıfırlanınca akışın tek tipe döneceğini sanıyorum çünkü..."></textarea>
+</section>
+<div id="medyaPerde" class="medyaPerde" hidden role="dialog" aria-modal="true" aria-labelledby="medyaBaslik">
+ <div class="medyaPanel">
+  <div class="secUst"><h3 id="medyaBaslik">Medya önizlemesi</h3><button id="medyaKapat">Kapat</button></div>
+  <p id="medyaAlt" class="dip"></p>
+  <div id="medyaOynatici" class="videoCerceve"></div>
+  <p id="medyaAciklama" class="dip">Medya yalnızca düğmeye bastığında yüklenir.</p>
+  <a id="medyaLink" class="medyaLink" href="#" target="_blank" rel="noopener">YouTube'da ayrı sekmede aç</a>
+ </div>
+</div>
+<noscript>Deney için JavaScript açık olmalı.</noscript>
+</main>
+<script>
+"use strict";
+const DEPO_ANAHTARI="akisMakinesiV2";
+const OZELLIKLER=[
+ ["komedi","Komedi"],["macera","Macera"],["bilim","Bilim"],["muzik","Müzik"],["duygu","Duygu"],["gizem","Gizem"]
+];
+const TURLER={film:"Film",muzik:"Müzik",belgesel:"Belgesel",video:"Video/kanal"};
+const ICERIKLER=[
+ {ad:"Oyuncak Hikâyesi",tur:"film",sahip:"Pixar / Disney",yil:1995,pop:89,medya:{yt:"CxwTLktovTU",tur:"Resmî/Yetkili fragman",kaynak:"Disney+"},f:{komedi:4,macera:4,bilim:1,muzik:1,duygu:5,gizem:0}},
+ {ad:"Aslan Kral",tur:"film",sahip:"Walt Disney Animation",yil:1994,pop:87,medya:{yt:"lFzVJEksoDY",tur:"Resmî/Yetkili fragman",kaynak:"Disney+"},f:{komedi:2,macera:4,bilim:0,muzik:5,duygu:5,gizem:1}},
+ {ad:"Harry Potter ve Felsefe Taşı",tur:"film",sahip:"Warner Bros.",yil:2001,pop:94,medya:{yt:"5wUzpKCAD6k",tur:"Resmî fragman",kaynak:"HBO Max"},f:{komedi:1,macera:5,bilim:1,muzik:1,duygu:3,gizem:4}},
+ {ad:"Karlar Ülkesi",tur:"film",sahip:"Walt Disney Animation",yil:2013,pop:92,medya:{yt:"TbQm5doF_Uc",tur:"Resmî fragman",kaynak:"Walt Disney Animation Studios"},f:{komedi:3,macera:4,bilim:0,muzik:5,duygu:4,gizem:1}},
+ {ad:"Yukarı Bak",tur:"film",sahip:"Pixar / Disney",yil:2009,pop:85,medya:{yt:"HWEW_qTLSEE",tur:"Resmî fragman",kaynak:"Pixar"},f:{komedi:3,macera:5,bilim:0,muzik:1,duygu:5,gizem:1}},
+ {ad:"WALL·E",tur:"film",sahip:"Pixar / Disney",yil:2008,pop:84,medya:{yt:"CZ1CATNbXg0",tur:"Yetkili klasik fragman",kaynak:"Rotten Tomatoes Classic Trailers"},f:{komedi:2,macera:3,bilim:5,muzik:0,duygu:4,gizem:1}},
+ {ad:"Örümcek-Adam: Örümcek-Evreninde",tur:"film",sahip:"Sony Pictures Animation",yil:2018,pop:90,medya:{yt:"g4Hbz2jLxvQ",tur:"Resmî fragman",kaynak:"Sony Pictures Entertainment"},f:{komedi:3,macera:5,bilim:2,muzik:2,duygu:3,gizem:1}},
+ {ad:"Zootropolis: Hayvanlar Şehri",tur:"film",sahip:"Walt Disney Animation",yil:2016,pop:82,medya:{yt:"jWM0ct-OLsM",tur:"Resmî fragman",kaynak:"Walt Disney Animation Studios"},f:{komedi:4,macera:4,bilim:1,muzik:0,duygu:2,gizem:5}},
+ {ad:"Çizmeli Kedi: Son Dilek",tur:"film",sahip:"DreamWorks Animation",yil:2022,pop:86,medya:{yt:"xgZLXyqbYOc",tur:"Resmî fragman",kaynak:"Universal Pictures"},f:{komedi:4,macera:5,bilim:0,muzik:2,duygu:4,gizem:1}},
+ {ad:"Pokémon Dedektif Pikachu",tur:"film",sahip:"Legendary / Warner Bros.",yil:2019,pop:78,medya:{yt:"1roy4o4tqQM",tur:"Resmî fragman",kaynak:"Warner Bros."},f:{komedi:3,macera:4,bilim:1,muzik:1,duygu:2,gizem:5}},
+ {ad:"Kral Şakir: Oyun Zamanı",tur:"film",sahip:"Grafi2000 / BKM",yil:2018,pop:81,medya:{yt:"DdGbXYqhjdY",tur:"Resmî fragman",kaynak:"Kral Şakir"},f:{komedi:5,macera:4,bilim:2,muzik:1,duygu:1,gizem:1}},
+ {ad:"Rafadan Tayfa: Göbeklitepe",tur:"film",sahip:"ISF Film",yil:2019,pop:88,medya:{yt:"NejMMfEGAUw",tur:"Fragman kaydı",kaynak:"Box Office Türkiye"},f:{komedi:4,macera:5,bilim:4,muzik:0,duygu:2,gizem:4}},
+ {ad:"Happy",tur:"muzik",sahip:"Pharrell Williams",yil:2013,pop:91,medya:{apple:"https://embed.music.apple.com/tr/album/happy-from-despicable-me-2/863835302?i=863835363",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/happy-from-despicable-me-2/863835302?i=863835363&uo=4"},f:{komedi:4,macera:0,bilim:0,muzik:5,duygu:4,gizem:0}},
+ {ad:"Viva la Vida",tur:"muzik",sahip:"Coldplay",yil:2008,pop:86,medya:{apple:"https://embed.music.apple.com/tr/album/viva-la-vida/1122773394?i=1122773680",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/viva-la-vida/1122773394?i=1122773680&uo=4"},f:{komedi:0,macera:2,bilim:0,muzik:5,duygu:4,gizem:2}},
+ {ad:"Believer",tur:"muzik",sahip:"Imagine Dragons",yil:2017,pop:84,medya:{apple:"https://embed.music.apple.com/tr/album/believer/1411625594?i=1411628233",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/believer/1411625594?i=1411628233&uo=4"},f:{komedi:0,macera:3,bilim:0,muzik:5,duygu:2,gizem:2}},
+ {ad:"Dance Monkey",tur:"muzik",sahip:"Tones and I",yil:2019,pop:82,medya:{apple:"https://embed.music.apple.com/tr/album/dance-monkey/1475546087?i=1475546088",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/dance-monkey/1475546087?i=1475546088&uo=4"},f:{komedi:2,macera:0,bilim:0,muzik:5,duygu:3,gizem:1}},
+ {ad:"Dynamite",tur:"muzik",sahip:"BTS",yil:2020,pop:90,medya:{apple:"https://embed.music.apple.com/tr/album/dynamite/1596532185?i=1596532400",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/dynamite/1596532185?i=1596532400&uo=4"},f:{komedi:3,macera:0,bilim:0,muzik:5,duygu:4,gizem:0}},
+ {ad:"We Will Rock You",tur:"muzik",sahip:"Queen",yil:1977,pop:87,medya:{apple:"https://embed.music.apple.com/tr/album/we-will-rock-you/6781074739?i=6781074741",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/we-will-rock-you/6781074739?i=6781074741&uo=4"},f:{komedi:1,macera:2,bilim:0,muzik:5,duygu:2,gizem:0}},
+ {ad:"Arkadaşım Eşşek",tur:"muzik",sahip:"Barış Manço",yil:1981,pop:76,medya:{apple:"https://embed.music.apple.com/tr/album/arkada%C5%9F%C4%B1m-e%C5%9F%C5%9Fek/607178192?i=607178714",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/arkada%C5%9F%C4%B1m-e%C5%9F%C5%9Fek/607178192?i=607178714&uo=4"},f:{komedi:4,macera:1,bilim:0,muzik:5,duygu:4,gizem:0}},
+ {ad:"Türk Marşı (Rondo alla Turca)",tur:"muzik",sahip:"Wolfgang Amadeus Mozart",yil:1783,pop:64,medya:{apple:"https://embed.music.apple.com/tr/album/mozart-rondo-alla-turca/19064914?i=19064878",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/mozart-rondo-alla-turca/19064914?i=19064878&uo=4"},f:{komedi:1,macera:0,bilim:0,muzik:5,duygu:2,gizem:0}},
+ {ad:"5. Senfoni",tur:"muzik",sahip:"Ludwig van Beethoven",yil:1808,pop:72,medya:{apple:"https://embed.music.apple.com/tr/album/symphony-no-5-in-c-minor-op-67-i-allegro-con-brio/1644892939?i=1644892943",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/symphony-no-5-in-c-minor-op-67-i-allegro-con-brio/1644892939?i=1644892943&uo=4"},f:{komedi:0,macera:1,bilim:0,muzik:5,duygu:4,gizem:3}},
+ {ad:"Dört Mevsim: İlkbahar",tur:"muzik",sahip:"Antonio Vivaldi",yil:1725,pop:66,medya:{apple:"https://embed.music.apple.com/tr/album/the-four-seasons-concerto-no-1-in-e-major-rv-269/693711974?i=693711975",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/the-four-seasons-concerto-no-1-in-e-major-rv-269/693711974?i=693711975&uo=4"},f:{komedi:0,macera:1,bilim:1,muzik:5,duygu:4,gizem:0}},
+ {ad:"Star Wars Ana Teması",tur:"muzik",sahip:"John Williams",yil:1977,pop:82,medya:{apple:"https://embed.music.apple.com/tr/album/main-title/1375814280?i=1375814284",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/main-title/1375814280?i=1375814284&uo=4"},f:{komedi:0,macera:4,bilim:1,muzik:5,duygu:2,gizem:2}},
+ {ad:"He's a Pirate",tur:"muzik",sahip:"Klaus Badelt",yil:2003,pop:74,medya:{apple:"https://embed.music.apple.com/tr/album/hes-a-pirate/1440649561?i=1440650203",tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:"https://music.apple.com/tr/album/hes-a-pirate/1440649561?i=1440650203&uo=4"},f:{komedi:0,macera:5,bilim:0,muzik:5,duygu:1,gizem:2}},
+ {ad:"Gezegenimiz",tur:"belgesel",sahip:"Netflix / Silverback Films",yil:2019,pop:83,medya:{yt:"aETNYyrqNYE",tur:"Resmî fragman",kaynak:"Netflix"},f:{komedi:0,macera:2,bilim:5,muzik:1,duygu:4,gizem:0}},
+ {ad:"Mavi Gezegen II",tur:"belgesel",sahip:"BBC",yil:2017,pop:81,medya:{yt:"kAphgHhlteM",tur:"Resmî fragman",kaynak:"BBC Earth"},f:{komedi:0,macera:2,bilim:5,muzik:1,duygu:4,gizem:1}},
+ {ad:"Cosmos: Bir Uzay Serüveni",tur:"belgesel",sahip:"National Geographic / Fox",yil:2014,pop:78,medya:{yt:"3OaXrKzl2kc",tur:"Resmî tanıtım",kaynak:"National Geographic Africa"},f:{komedi:0,macera:1,bilim:5,muzik:1,duygu:3,gizem:2}},
+ {ad:"Efsane Avcıları",tur:"belgesel",sahip:"Discovery Channel",yil:2003,pop:76,medya:{yt:"bD54LXTA0bs",tur:"Resmî tanıtım",kaynak:"Discovery Inc"},f:{komedi:3,macera:1,bilim:5,muzik:0,duygu:1,gizem:1}},
+ {ad:"Kurzgesagt – In a Nutshell",tur:"video",sahip:"YouTube eğitim kanalı",yil:2013,pop:86,medya:{yt:"e-P5IFTqB98",tur:"Temsilî video",kaynak:"Kurzgesagt – In a Nutshell"},f:{komedi:2,macera:0,bilim:5,muzik:0,duygu:2,gizem:1}},
+ {ad:"TED-Ed",tur:"video",sahip:"YouTube eğitim kanalı",yil:2012,pop:82,medya:{yt:"7yDmGnA8Hw0",tur:"Temsilî video",kaynak:"TED-Ed"},f:{komedi:1,macera:0,bilim:5,muzik:0,duygu:2,gizem:2}},
+ {ad:"Mark Rober",tur:"video",sahip:"YouTube bilim ve mühendislik kanalı",yil:2011,pop:84,medya:{yt:"xoxhDk-hwuo",tur:"Temsilî video",kaynak:"Mark Rober"},f:{komedi:4,macera:1,bilim:5,muzik:0,duygu:1,gizem:0}},
+ {ad:"Veritasium",tur:"video",sahip:"YouTube bilim kanalı",yil:2010,pop:79,medya:{yt:"vVKFBaaL4uM",tur:"Temsilî video",kaynak:"Veritasium"},f:{komedi:1,macera:0,bilim:5,muzik:0,duygu:1,gizem:2}}
+];
+const SINIF=[
+ {ad:"Ada",likes:[5,21,24,26,28,30]},
+ {ad:"Deniz",likes:[0,6,8,10,12,16]},
+ {ad:"Ela",likes:[3,13,18,19,20,22]},
+ {ad:"Mert",likes:[2,7,9,11,26,29]},
+ {ad:"Zeynep",likes:[10,27,28,30,31]},
+ {ad:"Kaan",likes:[4,6,17,22,23]},
+ {ad:"Lal",likes:[1,3,4,15,18,21]},
+ {ad:"Umut",likes:[5,11,24,25,26,28]},
+ {ad:"Nisa",likes:[0,8,12,14,15,16]},
+ {ad:"Aras",likes:[2,7,9,25,29,31]}
+];
+const HAZIRLAR=[
+ {ad:"Bilim meraklısı",likes:[24,26,28,30]},
+ {ad:"Komedi sever",likes:[0,8,10,12,16,18,30]},
+ {ad:"Müziksever",likes:[1,3,13,18,20,22]},
+ {ad:"Gizem avcısı",likes:[2,7,9,11,26,29]},
+ {ad:"Karışık",likes:[0,5,9,12,24,28]},
+ {ad:"Temizle",likes:[]}
+];
+const DENEYLER=[
+ {ad:"Dengeli",w:{zevk:6,sinif:3,pop:1,kesif:2},not:"Kişisel benzerlik, sınıf ve küçük bir keşif payı."},
+ {ad:"Popülerlik tuzağı",w:{zevk:3,sinif:1,pop:8,kesif:0},not:"Herkesin gördüğü şey öne çıkar; kişisel fark azalır."},
+ {ad:"Filtre balonu",w:{zevk:9,sinif:0,pop:0,kesif:0},not:"Yalnızca zaten sevdiklerine benzer şeyler gelir."},
+ {ad:"Sınıf etkisi",w:{zevk:2,sinif:8,pop:1,kesif:1},not:"Sana benzeyen öğrencilerin seçimleri belirleyici olur."},
+ {ad:"Keşif açık",w:{zevk:5,sinif:2,pop:1,kesif:7},not:"Akış daha şaşırtıcı ama daha az tutarlı olur."}
+];
+const AYARLAR=[
+ ["zevk","Senin zevkin","Beğenilerinden çıkarılan benzerlik"],
+ ["sinif","Sınıf etkisi","Sana benzeyen öğrencilerin beğenileri"],
+ ["pop","Popülerlik","Katalogda yüksek puanlı içerikler"],
+ ["kesif","Keşif","Rastgele yeni şeyler deneme şansı"]
+];
+const VARSAYILAN={zevk:6,sinif:3,pop:1,kesif:2};
+let durum={likes:new Set(),agirliklar:{...VARSAYILAN},kesifZari:1,arkadaslar:[],defterNo:0,defter:[],ozel:[],dislikes:new Set(),ornekSinifAcik:true,turFiltre:"hepsi",arama:""};
+const KATALOG=()=>ICERIKLER.concat(durum.ozel);
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yuzde=x=>"%"+Math.round(x*100);
+const norm=s=>String(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
+function gecerliIds(arr){return Array.isArray(arr)?[...new Set(arr.filter(n=>Number.isInteger(n)&&n>=0&&n<KATALOG().length))]:[];}
+function depola(){
+ try{localStorage.setItem(DEPO_ANAHTARI,JSON.stringify({likes:[...durum.likes],agirliklar:durum.agirliklar,kesifZari:durum.kesifZari,arkadaslar:durum.arkadaslar,ozel:durum.ozel,dislikes:[...durum.dislikes],ornekSinifAcik:durum.ornekSinifAcik,defter:durum.defter,defterNo:durum.defterNo,deneyNot:el("deneyNot").value}));}catch{}
+}
+function yukle(){
+ try{
+  const x=JSON.parse(localStorage.getItem(DEPO_ANAHTARI)||"null");
+  if(!x)return;
+  if(Array.isArray(x.ozel))durum.ozel=x.ozel.map(ozelDogrula).filter(Boolean).slice(0,12);
+  durum.likes=new Set(gecerliIds(x.likes));
+  if(Array.isArray(x.dislikes))durum.dislikes=new Set(gecerliIds(x.dislikes).filter(id=>!durum.likes.has(id)));
+  if(x.agirliklar)for(const k of Object.keys(VARSAYILAN))if(Number.isFinite(+x.agirliklar[k]))durum.agirliklar[k]=Math.max(0,Math.min(10,+x.agirliklar[k]));
+  if(Number.isFinite(+x.kesifZari))durum.kesifZari=Math.max(1,Math.min(9999,+x.kesifZari|0));
+  if(Array.isArray(x.arkadaslar))durum.arkadaslar=x.arkadaslar.slice(0,8).map((a,i)=>({ad:String(a&&a.ad||`Arkadaş ${i+1}`).slice(0,24),likes:gecerliIds(a&&a.likes),imported:true})).filter(a=>a.likes.length);
+  if(typeof x.ornekSinifAcik==="boolean")durum.ornekSinifAcik=x.ornekSinifAcik;
+  if(Array.isArray(x.defter))durum.defter=x.defter.slice(0,30).map((r,i)=>({no:Number.isInteger(+r.no)?+r.no:i+1,ayarlar:{zevk:+r.ayarlar?.zevk||0,sinif:+r.ayarlar?.sinif||0,pop:+r.ayarlar?.pop||0,kesif:+r.ayarlar?.kesif||0},ilk:Array.isArray(r.ilk)?r.ilk.map(String).slice(0,3):[],c:Math.max(0,Math.min(6,+r.c||0)),gozlem:String(r.gozlem||"")}));
+  if(Number.isInteger(+x.defterNo))durum.defterNo=Math.max(durum.defter.length,+x.defterNo);
+  if(typeof x.deneyNot==="string")el("deneyNot").value=x.deneyNot;
+ }catch{}
+}
+function ozelDogrula(x){
+ if(!x||typeof x!=="object")return null;
+ const ad=String(x.ad||"").trim().slice(0,60);
+ if(ad.length<2)return null;
+ const tur=["film","muzik","belgesel","video"].includes(x.tur)?x.tur:"video";
+ const sahip=(String(x.sahip||"").trim()||"Kendi eklediğin içerik").slice(0,60);
+ const yil=Math.max(1800,Math.min(2030,+x.yil|0||new Date().getFullYear()));
+ const pop=Math.max(0,Math.min(100,+x.pop|0||0));
+ const f={};for(const [k] of OZELLIKLER)f[k]=Math.max(0,Math.min(5,+x.f?.[k]|0));
+ const it={ad,tur,sahip,yil,pop,f,ozel:true};
+ const m=x.medya;
+ if(m&&typeof m==="object"){
+  if(typeof m.yt==="string"&&/^[A-Za-z0-9_-]{11}$/.test(m.yt))it.medya={yt:m.yt,tur:String(m.tur||"YouTube videosu").slice(0,60),kaynak:String(m.kaynak||"YouTube").slice(0,60)};
+  else if(typeof m.apple==="string"&&m.apple.startsWith("https://embed.music.apple.com/"))it.medya={apple:m.apple,tur:"Apple Music önizlemesi",kaynak:"Apple Music",baglanti:String(m.baglanti||m.apple)};
+  else if(typeof m.link==="string"&&/^https:\/\//i.test(m.link))it.medya={link:m.link,tur:"Dış bağlantı",kaynak:String(m.kaynak||"Bağlantı").slice(0,60)};
+ }
+ return it;
+}
+function medyaBaglantiCoz(girdi){
+ const url=String(girdi||"").trim();
+ if(!url)return null;
+ if(!/^https:\/\//i.test(url))throw new Error("Medya bağlantısı https:// ile başlamalı.");
+ let u;try{u=new URL(url);}catch{throw new Error("Bağlantı biçimi anlaşılamadı.");}
+ const yt=url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?[^#\s]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+ if(yt)return {yt:yt[1],tur:"YouTube videosu",kaynak:"Senin eklediğin bağlantı"};
+ if(u.hostname==="music.apple.com"||u.hostname==="embed.music.apple.com"||u.hostname.endsWith(".music.apple.com"))
+  return {apple:"https://embed.music.apple.com"+u.pathname+u.search,tur:"Apple Music önizlemesi",kaynak:"Senin eklediğin bağlantı",baglanti:url};
+ return {link:url,tur:"Dış bağlantı",kaynak:u.hostname};
+}
+function bosProfil(){return Object.fromEntries(OZELLIKLER.map(([k])=>[k,0]));}
+function profilHesapla(likes,dislikes=durum.dislikes){
+ const p=bosProfil();
+ for(const id of likes){
+  const it=KATALOG()[id];if(!it)continue;
+  for(const [k] of OZELLIKLER)p[k]+=it.f[k];
+ }
+ for(const id of dislikes){
+  const it=KATALOG()[id];if(!it)continue;
+  for(const [k] of OZELLIKLER)p[k]-=it.f[k];
+ }
+ return p;
+}
+function cos(a,b){
+ let n=0,aa=0,bb=0;
+ for(const [k] of OZELLIKLER){n+=(a[k]||0)*(b[k]||0);aa+=(a[k]||0)**2;bb+=(b[k]||0)**2;}
+ return aa&&bb?n/(Math.sqrt(aa)*Math.sqrt(bb)):0;
+}
+function ikiliBenzerlik(a,b){
+ const sa=new Set(a),sb=new Set(b);
+ if(!sa.size||!sb.size)return 0;
+ const ortak=[...sa].filter(x=>sb.has(x)).length;
+ return ortak/Math.sqrt(sa.size*sb.size);
+}
+function sinifVerisi(likes){
+ const liste=durum.ornekSinifAcik?SINIF.map(o=>({...o,imported:false,kaynak:"örnek"})):[];
+ for(const a of durum.arkadaslar)if(a.likes.length)liste.push({...a,imported:true,kaynak:"gerçek"});
+ return liste.map(o=>({...o,benzerlik:ikiliBenzerlik(likes,o.likes)}));
+}
+function hash(n){
+ let x=(n*2654435761)>>>0;
+ x^=x>>>16;x=Math.imul(x,2246822519);x^=x>>>13;
+ return (x>>>0)/4294967295;
+}
+function kesifSkor(id){return hash((id+1)*100000+durum.kesifZari*7919);}
+function sinifSkor(id,sinif){
+ let pay=0,payda=0;
+ for(const o of sinif){
+  payda+=o.benzerlik;
+  if(o.likes.includes(id))pay+=o.benzerlik;
+ }
+ return payda?pay/payda:0;
+}
+function skorlariHesapla(likes=durum.likes,w=durum.agirliklar){
+ const profil=profilHesapla(likes);
+ const sinif=sinifVerisi(likes);
+ return KATALOG().map((it,id)=>{
+  const zevk=cos(profil,it.f);
+  const sinifP=sinifSkor(id,sinif);
+  const pop=it.pop/100;
+  const kesif=kesifSkor(id);
+  const parcalar={zevk,sinif:sinifP,pop,kesif};
+  const katki={zevk:zevk*w.zevk,sinif:sinifP*w.sinif,pop:pop*w.pop,kesif:kesif*w.kesif};
+  const ham=katki.zevk+katki.sinif+katki.pop+katki.kesif;
+  const toplamW=w.zevk+w.sinif+w.pop+w.kesif;
+  return {...it,id,parcalar,katki,skor:toplamW?ham/toplamW:0,ham};
+ });
+}
+function siralama(likes=durum.likes,w=durum.agirliklar){
+ return skorlariHesapla(likes,w).sort((a,b)=>b.skor-a.skor||a.id-b.id);
+}
+function baskinOzellikler(it){
+ const mx=Math.max(...OZELLIKLER.map(([k])=>it.f[k]));
+ return OZELLIKLER.filter(([k])=>it.f[k]===mx).map(([k])=>k);
+}
+function cesitlilik(liste){return new Set(liste.flatMap(baskinOzellikler)).size;}
+function maxProfil(p){return Math.max(1,...OZELLIKLER.map(([k])=>p[k]));}
+function profilCiz(){
+ const likes=[...durum.likes],p=profilHesapla(durum.likes),mx=maxProfil(p);
+ el("profilKart").innerHTML=OZELLIKLER.map(([k,ad])=>`<div class="profilSatir"><b>${ad}</b><div class="pbar"><i style="width:${Math.round(p[k]/mx*100)}%"></i></div><small>${p[k]}</small></div>`).join("");
+ el("begeniDurum").textContent=`${likes.length} içerik beğenildi${durum.dislikes.size?` · ${durum.dislikes.size} beğenilmedi`:""}`;
+ el("baslangicNot").textContent=likes.length===0?"Makine henüz seni tanımıyor. Buna “soğuk başlangıç” denir.":likes.length<3?"Biraz daha beğeni eklersen profil daha kararlı olur.":"Profil oluştu. Şimdi akışın nasıl değiştiğine bak.";
+ if(!likes.length)el("profilYorum").textContent="Şu anda profil boş. Makine senin kişisel zevkini bilemez; akışta popülerlik ve keşif etkisi öne çıkar.";
+ else{
+  const sirali=OZELLIKLER.map(([k,ad])=>({k,ad,v:p[k]})).sort((a,b)=>b.v-a.v).filter(x=>x.v>0);
+  if(sirali.length===1)el("profilYorum").textContent=`Makine şimdilik seni yalnızca “${sirali[0].ad.toLocaleLowerCase("tr")}” özelliğiyle ilişkilendiriyor. Tek özellikli profil kolayca filtreye dönüşebilir.`;
+  else el("profilYorum").textContent=`Makine şimdilik seni en çok “${sirali[0].ad.toLocaleLowerCase("tr")}” ve “${sirali[1].ad.toLocaleLowerCase("tr")}” özellikleriyle ilişkilendiriyor. Bu bir yargı değil, beğenilen kartlardaki etiketlerin toplamıdır.`;
+ }
+}
+function ozetBarlar(it){
+ return OZELLIKLER.map(([k,ad])=>`<div class="ozsatir"><span>${ad}</span><div class="ozbar"><i style="width:${it.f[k]*20}%"></i></div><span>${it.f[k]}</span></div>`).join("");
+}
+function ustOzellikler(it){
+ return OZELLIKLER.map(([k,ad])=>({k,ad,v:it.f[k]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>`<span class="miniEtik">${x.ad} ${x.v}</span>`).join("");
+}
+function medyaButonMetni(it){
+ if(it.medya){
+  if(it.medya.link)return "Bağlantıyı aç";
+  if(it.medya.apple)return "30 sn ses önizleme";
+ }
+ if(it.tur==="film"||it.tur==="belgesel")return "Fragman/önizleme";
+ if(it.tur==="muzik")return "Klip/video aç";
+ return "Örnek video";
+}
+let sonMedyaTetik=null;
+function medyaAc(id,tetik=null){
+ const it=KATALOG()[id];
+ if(!it||!it.medya)return;
+ const oynatici=el("medyaOynatici");
+ el("medyaBaslik").textContent=it.ad;
+ el("medyaAlt").textContent=`${it.medya.tur} · ${it.medya.kaynak} · ${it.sahip} · ${it.yil}`;
+ if(it.medya.apple){
+  oynatici.classList.add("sesModu");
+  oynatici.innerHTML=`<iframe src="${it.medya.apple}" title="${esc(it.ad)} Apple Music önizlemesi" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe>`;
+  el("medyaLink").href=it.medya.baglanti||it.medya.apple;
+  el("medyaLink").textContent="Apple Music'te aç";
+  el("medyaLink").style.display="";
+  el("medyaAciklama").textContent="Bu önizleme Apple Music'in resmî gömülü oynatıcısından yüklenir; internet bağlantısı gerekir. Çoğu hesapta yaklaşık 30 saniyelik yasal kesit çalar; Apple Music aboneliği veya oturumu varsa oynatma koşulları değişebilir.";
+ }else if(it.medya.link){
+  oynatici.classList.remove("sesModu");
+  oynatici.innerHTML=`<div class="medyaYedek"><b>Bu içerik dış bağlantıya gidiyor.</b><span>Güvenlik için tanımadık siteler sayfanın içine gömülmez; bağlantı yeni sekmede açılır. Bu bağlantıyı bir katılımcı ekledi, içeriği atölye denetlemedi.</span><a class="medyaAcBtn" href="${esc(it.medya.link)}" target="_blank" rel="noopener">Bağlantıyı yeni sekmede aç</a></div>`;
+  el("medyaLink").href=it.medya.link;
+  el("medyaLink").textContent="Bağlantıyı aç";
+  el("medyaLink").style.display="none";
+  el("medyaAciklama").textContent="Bu bağlantı bir katılımcı tarafından eklendi; açmadan önce adresi kontrol etmek iyi bir dijital güvenlik alışkanlığıdır.";
+ }else{
+  oynatici.classList.remove("sesModu");
+  const ytUrl=`https://www.youtube.com/watch?v=${it.medya.yt}`;
+  const dosyaModu=location.protocol==="file:";
+  if(dosyaModu){
+   oynatici.innerHTML=`<div class="medyaYedek"><b>YouTube, dosya sayfasında gömülü oynatmayı engelliyor.</b><span>Bu bir hata değil; sayfa <code>file://</code> ile açıldığında YouTube güvenlik için oynatıcıyı kurmuyor. Videoyu yeni sekmede izleyebilir veya sayfayı yerel sunucuyla açabilirsiniz.</span><a class="medyaAcBtn" href="${ytUrl}" target="_blank" rel="noopener">Videoyu YouTube'da aç</a></div>`;
+  }else{
+   oynatici.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${it.medya.yt}?autoplay=1&rel=0&modestbranding=1" title="${esc(it.ad)} medya önizlemesi" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+  }
+  el("medyaLink").href=ytUrl;
+  el("medyaLink").textContent="YouTube'da ayrı sekmede aç";
+  el("medyaLink").style.display=dosyaModu?"none":"";
+  el("medyaAciklama").textContent="Bu önizleme YouTube üzerinden yüklenir; internet bağlantısı gerekir ve okul ağında engellenmiş olabilir. Ticari eserin tamamı değil, yayıncının paylaştığı fragman veya temsilî videodur.";
+ }
+ el("medyaPerde").hidden=false;
+ document.body.style.overflow="hidden";
+ sonMedyaTetik=tetik;
+ el("medyaKapat").focus();
+}
+function medyaKapat(){
+ el("medyaPerde").hidden=true;
+ el("medyaOynatici").innerHTML="";
+ el("medyaLink").href="#";
+ document.body.style.overflow="";
+ if(sonMedyaTetik&&sonMedyaTetik.isConnected)sonMedyaTetik.focus();
+}
+function kisiselSiralama(likes=durum.likes,w=durum.agirliklar){
+ const secili=new Set(likes);
+ return siralama(likes,w).filter(x=>!secili.has(x.id)&&!durum.dislikes.has(x.id));
+}
+function katalogCiz(){
+ const q=norm(durum.arama);
+ const gorunen=KATALOG().map((it,id)=>({...it,id})).filter(it=>(durum.turFiltre==="hepsi"||it.tur===durum.turFiltre)&&(!q||norm(it.ad+" "+it.sahip+" "+TURLER[it.tur]).includes(q)));
+ el("katalogSayac").textContent=`${gorunen.length} / ${KATALOG().length} içerik görünüyor`;
+ document.querySelectorAll("[data-tur-filtre]").forEach(b=>{
+  const aktif=b.dataset.turFiltre===durum.turFiltre;
+  b.classList.toggle("secili",aktif);b.setAttribute("aria-pressed",String(aktif));
+ });
+ el("katalog").innerHTML=gorunen.length?gorunen.map(it=>{
+  const id=it.id,secili=durum.likes.has(id),disli=durum.dislikes.has(id),ozelmi=id>=ICERIKLER.length;
+  return `<div class="mkart${secili?" secili":""}${disli?" disli":""}"><div class="mUst"><span class="tur">${TURLER[it.tur]}</span><small>popülerlik ${it.pop}/100</small></div><h3>${esc(it.ad)}${ozelmi?'<span class="ozelRozet">senin eklediğin</span>':""}</h3><div class="kune">${esc(it.sahip)} · ${it.yil}</div><div class="etiketler">${ustOzellikler(it)}</div><details class="ozdetay"><summary>Tüm özellikler</summary>${ozetBarlar(it)}</details>${it.medya?`<button class="medyaBtn" data-medya="${id}">${medyaButonMetni(it)}</button>`:""}<button class="begenBtn" data-like="${id}" aria-pressed="${secili}">${secili?"Beğenildi ✓ — geri al":"Beğen"}</button><button class="begenmeBtn" data-dislike="${id}" aria-pressed="${disli}">${disli?"Beğenilmiyor ✗ — geri al":"Beğenmedim"}</button>${ozelmi?`<button class="ozelKaldirBtn" data-ozel-kaldir="${id}">İçeriği kaldır</button>`:""}</div>`;
+ }).join(""):`<p class="uyari">Bu filtrede içerik bulunamadı. Aramayı kısaltmayı veya başka tür seçmeyi dene.</p>`;
+}
+function ozelFormHazirla(){
+ el("ozOzluk").innerHTML=OZELLIKLER.map(([k,ad])=>`<label class="ozOz"><span>${ad}: <b id="ozD-${k}">0</b> / 5</span><input type="range" min="0" max="5" step="1" value="0" data-oz-ozellik="${k}" aria-label="${ad} puanı"></label>`).join("");
+ el("ozYil").value=new Date().getFullYear();
+}
+function ozelEkle(){
+ try{
+  if(durum.ozel.length>=12)throw new Error("En fazla 12 özel içerik eklenebilir. Birini kaldırıp yeniden dene.");
+  const ad=el("ozAd").value.trim().slice(0,60);
+  if(ad.length<2)throw new Error("İçerik adı en az 2 harf olmalı.");
+  if(KATALOG().some(x=>norm(x.ad)===norm(ad)))throw new Error("Bu ad zaten katalogda var. Farklı bir ad dene ya da katalogdaki kartı kullan.");
+  const f={};let toplam=0;
+  for(const [k] of OZELLIKLER){const v=+document.querySelector(`[data-oz-ozellik="${k}"]`).value;f[k]=v;toplam+=v;}
+  if(!toplam)throw new Error("En az bir özelliğe 1-5 arası puan ver; yoksa makine bu içeriği kimseyle eşleştiremez.");
+  const medya=medyaBaglantiCoz(el("ozMedya").value);
+  const it={ad,tur:el("ozTur").value,sahip:(el("ozSahip").value.trim()||"Kendi eklediğin içerik").slice(0,60),yil:Math.max(1800,Math.min(2030,+el("ozYil").value|0||new Date().getFullYear())),pop:+el("ozPop").value,f,ozel:true};
+  if(medya)it.medya=medya;
+  durum.ozel.push(it);
+  el("ozAd").value="";el("ozSahip").value="";el("ozMedya").value="";
+  el("ozelDurum").textContent=`“${it.ad}” kataloğa eklendi. Katalogda bulup beğenebilir, akışlarda ve simülasyonda izleyebilirsin.`;el("ozelDurum").className="uyari iyi";
+  hepsiniCiz();
+ }catch(err){el("ozelDurum").textContent=err.message;el("ozelDurum").className="uyari";}
+}
+function ozelKaldir(id){
+ const idx=id-ICERIKLER.length;
+ if(idx<0||idx>=durum.ozel.length)return;
+ const ad=durum.ozel[idx].ad;
+ durum.ozel.splice(idx,1);
+ const yeni=new Set(),yeniDis=new Set();
+ for(const x of durum.likes){
+  if(x===id)continue;
+  yeni.add(x>id?x-1:x);
+ }
+ for(const x of durum.dislikes){
+  if(x===id)continue;
+  yeniDis.add(x>id?x-1:x);
+ }
+ durum.likes=yeni;durum.dislikes=yeniDis;
+ el("ozelDurum").textContent=`“${ad}” kaldırıldı.`;el("ozelDurum").className="uyari";
+ hepsiniCiz();
+}
+function hazirCiz(){
+ el("hazirlar").innerHTML=HAZIRLAR.map((h,i)=>`<button data-hazir="${i}">${h.ad}</button>`).join("");
+ el("deneyler").innerHTML=DENEYLER.map((d,i)=>`<button data-deney="${i}" title="${esc(d.not)}">${d.ad}</button>`).join("");
+}
+function ayarCiz(){
+ el("ayarlar").innerHTML=AYARLAR.map(([k,ad,alt])=>`<div class="ayar"><label for="w-${k}"><span>${ad}</span><span>${durum.agirliklar[k]}</span></label><input id="w-${k}" data-agirlik="${k}" type="range" min="0" max="10" step="1" value="${durum.agirliklar[k]}" aria-label="${ad} ağırlığı"><small>${alt}</small></div>`).join("");
+}
+function sadeKart(x,i,alt=""){
+ return `<div class="akisKart"><span class="sira">${i+1}</span><div><div class="akisBaslik">${esc(x.ad)}</div><div class="akisAlt">${TURLER[x.tur]} · ${x.yil}${alt}</div></div></div>`;
+}
+function katkiYuzde(x){
+ const toplam=x.katki.zevk+x.katki.sinif+x.katki.pop+x.katki.kesif;
+ const out={};
+ for(const k of Object.keys(x.katki))out[k]=toplam?x.katki[k]/toplam:0;
+ return out;
+}
+function whyHtml(x){
+ const oran=katkiYuzde(x),etik={zevk:"Senin zevkin",sinif:"Sınıf etkisi",pop:"Popülerlik",kesif:"Keşif"};
+ const sinif=sinifVerisi(durum.likes).filter(o=>o.likes.includes(x.id)&&o.benzerlik>0).sort((a,b)=>b.benzerlik-a.benzerlik);
+ const kimler=sinif.slice(0,3).map(o=>o.ad).join(", ");
+ return `<details class="why"><summary>Neden?</summary><div class="whyTablo">${Object.keys(etik).map(k=>`<div class="whySatir"><span>${etik[k]}</span><div class="whyBar"><i style="width:${Math.round(oran[k]*100)}%"></i></div><span>${yuzde(oran[k])}</span></div>`).join("")}</div><p class="dip" style="margin:5px 0 0">${kimler?`Sınıftan etkilenenler: ${esc(kimler)}.`:"Bu öneride güçlü bir sınıf benzerliği yok."} Ham zevk benzerliği: ${yuzde(x.parcalar.zevk)}.</p></details>`;
+}
+function kisiselKart(x,i){
+ const kat=katkiYuzde(x);
+ const chips=[["zevk","zevk"],["sinif","sınıf"],["pop","pop"],["kesif","keşif"]].filter(([k])=>kat[k]>=.16).map(([k,ad])=>`<span class="rozet ${k}">${ad} ${yuzde(kat[k])}</span>`).join("");
+ return `<div class="akisKart"><span class="sira">${i+1}</span><div><div class="akisBaslik">${esc(x.ad)}</div><div class="akisAlt">${TURLER[x.tur]} · ${x.yil} · toplam puan ${yuzde(x.skor)}</div><div class="skorCips">${chips}</div>${whyHtml(x)}</div></div>`;
+}
+function akisCiz(){
+ const zaman=KATALOG().map((it,id)=>({...it,id})).sort((a,b)=>b.yil-a.yil||a.ad.localeCompare(b.ad,"tr")).slice(0,8);
+ const pop=KATALOG().map((it,id)=>({...it,id})).sort((a,b)=>b.pop-a.pop||a.ad.localeCompare(b.ad,"tr")).slice(0,8);
+ const kisi=kisiselSiralama().slice(0,8);
+ el("akisZaman").innerHTML=zaman.map((x,i)=>sadeKart(x,i)).join("");
+ el("akisPop").innerHTML=pop.map((x,i)=>sadeKart(x,i,` · pop. ${x.pop}`)).join("");
+ el("akisKisi").innerHTML=kisi.length?kisi.map((x,i)=>kisiselKart(x,i)).join(""):`<p class="uyari">Yeni öneri kalmadı; neredeyse bütün kataloğu beğendin. Bazı beğenileri geri alıp yeniden dene.</p>`;
+ el("kesifZar").textContent=`Keşif zarını yeniden at (zar ${durum.kesifZari})`;
+ const toplam=Object.values(durum.agirliklar).reduce((a,b)=>a+b,0);
+ el("agirlikUyari").hidden=toplam!==0;
+ el("agirlikUyari").textContent=toplam===0?"Bütün ağırlıklar sıfır. Modelin hiçbir sinyali kalmadı; puanlar eşitlendiği için akış katalog sırasına düşer.":"";
+}
+function arkadaslarCiz(){
+ el("arkadasListe").innerHTML=durum.arkadaslar.length?durum.arkadaslar.map((a,i)=>`<span class="arkadasCip">${esc(a.ad)} · ${a.likes.length} beğeni <button data-arkadas-kaldir="${i}" aria-label="${esc(a.ad)} profilini kaldır">×</button></span>`).join(""):`<span class="dip">Henüz gerçek arkadaş profili eklenmedi.</span>`;
+ el("arkadasKaldir").disabled=!durum.arkadaslar.length;
+}
+function sinifCiz(){
+ const sinif=sinifVerisi(durum.likes).sort((a,b)=>b.benzerlik-a.benzerlik||a.ad.localeCompare(b.ad,"tr"));
+ const likes=[...durum.likes];
+ el("ornekSinifToggle").textContent=durum.ornekSinifAcik?"Örnek sınıfı kapat":"Örnek sınıfı aç";
+ if(!sinif.length){el("sinifListe").innerHTML=`<p class="uyari">Örnek sınıf kapalı ve henüz arkadaş kodu yok. Sınıf etkisi şu anda sıfır; gerçek deney için arkadaş kodu ekle.</p>`;return;}
+ el("sinifListe").innerHTML=sinif.map(o=>{
+  const ortaklar=o.likes.filter(x=>durum.likes.has(x));
+  const ornekler=(ortaklar.length?ortaklar:o.likes.slice(0,3)).map(x=>ICERIKLER[x].ad).join(", ");
+  return `<div class="ogrSatir"><b>${esc(o.ad)}<span class="kaynakEtik">${o.kaynak}</span></b><div class="obar"><i style="width:${Math.round(o.benzerlik*100)}%"></i></div><small>${yuzde(o.benzerlik)}</small><small>${likes.length?`${ortaklar.length} ortak beğeni · ${ortaklar.length?"ortaklar":"örnekler"}: ${esc(ornekler)}`:`Önce beğeni eklersen benzerlik hesaplanır. Örnek beğeniler: ${esc(ornekler)}`}</small></div>`;
+ }).join("");
+}
+function kodUret(){
+ const ids=[...durum.likes].filter(id=>id<ICERIKLER.length).sort((a,b)=>a-b).join(",");
+ return "AKIS2-"+btoa(ids).replace(/=+$/,"");
+}
+function kodCoz(kod){
+ kod=String(kod||"").trim();
+ if(/^AKIS1-/i.test(kod))throw new Error("Bu kod eski katalog sürümüne ait. Güncel AKIS2 kodu kullan.");
+ if(!/^AKIS2-[A-Za-z0-9+/]*={0,2}$/.test(kod))throw new Error("Kod biçimi tanınmadı. AKIS2- ile başlamalı.");
+ let s;
+ try{let ham=kod.slice(6);while(ham.length%4)ham+="=";s=atob(ham);}catch{throw new Error("Kod çözülemedi.");}
+ if(s==="")return [];
+ if(!/^\d+(,\d+)*$/.test(s))throw new Error("Kodun içindeki beğeni listesi bozuk.");
+ const arr=s.split(",").map(Number);
+ if(arr.some(n=>!Number.isInteger(n)||n<0||n>=ICERIKLER.length)||new Set(arr).size!==arr.length)throw new Error("Kodda geçersiz içerik numarası var.");
+ return arr;
+}
+function kodCiz(){
+ el("kendiKod").value=kodUret();
+ el("arkadasKaldir").disabled=!durum.arkadaslar.length;
+}
+function simuleEt(){
+ if(durum.likes.size<3){alert("Simülasyon için önce en az üç içerik beğen.");return;}
+ let likes=new Set(durum.likes),rows=[];
+ for(let tur=1;tur<=5;tur++){
+  const oneriler=kisiselSiralama(likes,durum.agirliklar);
+  const ilk8=oneriler.slice(0,8);
+  const yeni=oneriler.slice(0,2);
+  if(!yeni.length)break;
+  yeni.forEach(x=>likes.add(x.id));
+  rows.push({tur,yeni,c:cesitlilik(ilk8),ilk:ilk8[0].ad});
+ }
+ if(!rows.length){el("simSonuc").hidden=false;el("simSonuc").innerHTML=`<p class="uyari">Simülasyon için yeni içerik kalmadı. Bazı beğenileri geri alıp yeniden dene.</p>`;return;}
+ const ilk=rows[0],son=rows[rows.length-1];
+ el("simSonuc").hidden=false;
+ el("simSonuc").innerHTML=`<h3>Simülasyon sonucu</h3><table class="defter"><thead><tr><th>Tur</th><th>Üstteki ilk içerik</th><th>İzlenmiş ve beğenilmiş sayılanlar</th><th>İlk 8'de güçlü özellik</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.tur}</td><td>${esc(r.ilk)}</td><td>${r.yeni.map(x=>esc(x.ad)).join("<br>")}</td><td>${r.c} / 6 özellik</td></tr>`).join("")}</tbody></table><p class="uyari ${son.c>=ilk.c?"iyi":""}">Çeşitlilik ilk turda ${ilk.c}, son turda ${son.c}. ${son.c<ilk.c?"Akış daraldı: geri besleme benzer içerikleri büyütmüş olabilir.":"Akış bu ayarlarla çeşitliliğini korudu; başlangıç profili geniş olabilir ya da içerikler birden çok güçlü özellik taşıyor olabilir."}</p>`;
+ el("simSonuc").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function defterMetni(){
+ const not=el("deneyNot").value.trim();
+ const baslik="AKIŞ MAKİNESİ — DENEY DEFTERİ\n"+(not?`Hipotez/not: ${not}\n`:"");
+ if(!durum.defter.length)return baslik+"Henüz defter satırı yok.";
+ return baslik+durum.defter.map(r=>{const w=r.ayarlar;return `Koşu ${r.no} | ayarlar: zevk ${w.zevk}, sınıf ${w.sinif}, pop ${w.pop}, keşif ${w.kesif} | ilk üç: ${r.ilk.join(" / ")||"yeni öneri yok"} | çeşitlilik ${r.c}/6 | gözlem: ${r.gozlem}`}).join("\n");
+}
+function defterKontrol(){
+ const varmi=durum.defter.length>0;
+ el("sonSatirSil").disabled=!varmi;el("defterTemizle").disabled=!varmi;
+}
+function defterCiz(){
+ el("defter").innerHTML=durum.defter.map(r=>{
+  const w=r.ayarlar;
+  return `<tr><td>${r.no}</td><td>zevk ${w.zevk} · sınıf ${w.sinif} · pop ${w.pop} · keşif ${w.kesif}</td><td>${r.ilk.length?r.ilk.map(esc).join("<br>"):"Yeni öneri yok"}</td><td>${r.c} / 6 güçlü özellik</td><td>${esc(r.gozlem)}</td></tr>`;
+ }).join("");
+ defterKontrol();
+}
+function gozlemYap(kisi){
+ if(!kisi.length)return "Kişisel akışta yeni içerik kalmadı; bazı beğenileri geri almalısın.";
+ const c=cesitlilik(kisi);
+ const popOrt=kisi.reduce((s,x)=>s+x.pop,0)/kisi.length;
+ if(durum.agirliklar.kesif===0&&c<=3)return "Keşif kapalıyken akış daralıyor; filtre balonu riski belirgin.";
+ if(durum.agirliklar.pop>=7)return `Popülerlik baskın; ilk 8'in ortalama katalog popülerliği ${Math.round(popOrt)}.`;
+ if(durum.agirliklar.sinif>=7)return "Sınıf etkisi baskın; öneriler senin kadar benzer profillerin zevkini taşıyor.";
+ if(c>=5)return "Akışta farklı güçlü özellikler var; keşif dengeli görünüyor.";
+ return "Karışık bir akış; katkıları kartlardaki Neden? açıklamalarıyla karşılaştır.";
+}
+function deftereEkle(){
+ if(durum.defter.length>=30){alert("Deney defteri 30 satırla sınırlı. Eski satırları silip yeniden dene.");return;}
+ const kisi=kisiselSiralama().slice(0,8);
+ durum.defterNo++;
+ durum.defter.push({no:durum.defterNo,ayarlar:{...durum.agirliklar},ilk:kisi.slice(0,3).map(x=>x.ad),c:cesitlilik(kisi),gozlem:gozlemYap(kisi)});
+ defterCiz();depola();
+}
+function hepsiniCiz(){
+ katalogCiz();profilCiz();ayarCiz();akisCiz();sinifCiz();arkadaslarCiz();kodCiz();defterCiz();depola();
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b||b.disabled)return;
+ const d=b.dataset;
+ if(d.like!=null){
+  const id=+d.like;
+  if(durum.likes.has(id))durum.likes.delete(id);else durum.likes.add(id);
+  durum.dislikes.delete(id);
+  hepsiniCiz();
+  document.querySelector(`[data-like="${id}"]`)?.focus();
+ }else if(d.dislike!=null){
+  const id=+d.dislike;
+  if(durum.dislikes.has(id))durum.dislikes.delete(id);else durum.dislikes.add(id);
+  durum.likes.delete(id);
+  hepsiniCiz();
+  document.querySelector(`[data-dislike="${id}"]`)?.focus();
+ }else if(d.ozelKaldir!=null){
+  if(confirm("Bu özel içerik katalogdan kaldırılsın mı? Ona ait beğeni de silinir."))ozelKaldir(+d.ozelKaldir);
+ }else if(d.medya!=null){
+  medyaAc(+d.medya,b);
+ }else if(d.turFiltre!=null){
+  durum.turFiltre=d.turFiltre;katalogCiz();
+ }else if(d.arkadasKaldir!=null){
+  durum.arkadaslar.splice(+d.arkadasKaldir,1);el("kodDurum").textContent="Arkadaş profili kaldırıldı.";el("kodDurum").className="uyari";hepsiniCiz();
+ }else if(d.hazir!=null){
+  durum.likes=new Set(HAZIRLAR[+d.hazir].likes);
+  hepsiniCiz();
+ }else if(d.deney!=null){
+  const deney=DENEYLER[+d.deney];durum.agirliklar={...deney.w};el("deneyNotu").textContent=deney.not;
+  hepsiniCiz();
+ }else if(b.id==="sifirla"){
+  if(!confirm("Beğeniler, ayarlar, arkadaş profilleri, eklediğin özel içerikler, deney defteri ve notlar sıfırlansın mı?"))return;
+  durum.likes.clear();durum.agirliklar={...VARSAYILAN};durum.kesifZari=1;durum.arkadaslar=[];durum.defterNo=0;durum.defter=[];durum.ozel=[];durum.dislikes=new Set();durum.ornekSinifAcik=true;durum.turFiltre="hepsi";durum.arama="";el("ara").value="";
+  el("simSonuc").hidden=true;el("simSonuc").innerHTML="";el("arkadasKod").value="";el("arkadasAd").value="";el("kodDurum").textContent="";el("deneyNot").value="";el("deneyNotu").textContent="Hazır deneyler yalnızca algoritma ağırlıklarını değiştirir; beğenilerin aynı kalır. Böylece sonucu karşılaştırabilirsin.";
+  try{localStorage.removeItem(DEPO_ANAHTARI);}catch{}
+  hepsiniCiz();
+ }else if(b.id==="kesifZar"){
+  durum.kesifZari=durum.kesifZari%9999+1;hepsiniCiz();
+ }else if(b.id==="deftereEkle")deftereEkle();
+ else if(b.id==="defterKopyala"){
+  let ok=false;
+  try{await navigator.clipboard.writeText(defterMetni());ok=true;}catch{}
+  if(!ok){
+   try{const t=document.createElement("textarea");t.value=defterMetni();document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove();}catch{}
+  }
+  b.textContent=ok?"Kopyalandı ✓":"Kopyalanamadı";setTimeout(()=>{b.textContent="Defteri kopyala";},1400);
+ }else if(b.id==="simule")simuleEt();
+ else if(b.id==="sonSatirSil"){
+  durum.defter.pop();durum.defterNo=Math.max(0,durum.defterNo-1);defterCiz();depola();
+ }else if(b.id==="defterTemizle"){
+  if(durum.defter.length&&confirm("Deney defterindeki tüm satırlar silinsin mi?")){durum.defter=[];durum.defterNo=0;defterCiz();depola();}
+ }else if(b.id==="kodKopyala"){
+  let ok=false;
+  try{await navigator.clipboard.writeText(el("kendiKod").value);ok=true;}catch{}
+  if(!ok){el("kendiKod").focus();el("kendiKod").select();try{ok=document.execCommand("copy");}catch{}}
+  b.textContent=ok?"Kopyalandı ✓":"Kopyalanamadı";setTimeout(()=>{b.textContent="Kopyala";},1400);
+ }else if(b.id==="arkadasEkle"){
+  try{
+   if(durum.arkadaslar.length>=8)throw new Error("En fazla 8 arkadaş profili eklenebilir.");
+   const likes=kodCoz(el("arkadasKod").value);
+   if(!likes.length)throw new Error("Bu kodda hiç beğeni yok.");
+   const anahtar=likes.slice().sort((a,b)=>a-b).join(",");
+   if([...durum.likes].sort((a,b)=>a-b).join(",")===anahtar)throw new Error("Bu kod senin mevcut beğenilerinle birebir aynı. Başka bir arkadaşının kodunu dene.");
+   if(durum.arkadaslar.some(a=>a.likes.slice().sort((x,y)=>x-y).join(",")===anahtar))throw new Error("Bu beğeni kodu zaten ekli.");
+   const ad=(el("arkadasAd").value.trim()||`Arkadaş ${durum.arkadaslar.length+1}`).slice(0,24);
+   durum.arkadaslar.push({ad,likes,imported:true});
+   el("arkadasKod").value="";el("arkadasAd").value="";
+   el("kodDurum").textContent=`${ad} eklendi: ${likes.length} beğeni. Sınıf benzerlikleri ve öneriler yeniden hesaplandı.`;el("kodDurum").className="uyari iyi";
+   hepsiniCiz();
+  }catch(err){el("kodDurum").textContent=err.message;el("kodDurum").className="uyari";}
+ }else if(b.id==="arkadasKaldir"){
+  durum.arkadaslar=[];el("arkadasKod").value="";el("arkadasAd").value="";el("kodDurum").textContent="Tüm arkadaş profilleri kaldırıldı.";el("kodDurum").className="uyari";hepsiniCiz();
+ }else if(b.id==="ozelEkleBtn")ozelEkle();
+ else if(b.id==="ornekSinifToggle"){
+  durum.ornekSinifAcik=!durum.ornekSinifAcik;hepsiniCiz();
+ }else if(b.id==="medyaKapat")medyaKapat();
+});
+el("medyaPerde").addEventListener("click",e=>{if(e.target.id==="medyaPerde")medyaKapat();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!el("medyaPerde").hidden)medyaKapat();});
+document.addEventListener("input",e=>{
+ const a=e.target.dataset?e.target.dataset.agirlik:null;
+ if(a){durum.agirliklar[a]=+e.target.value;const deger=e.target.closest(".ayar")?.querySelector("label span:last-child");if(deger)deger.textContent=e.target.value;akisCiz();depola();}
+ if(e.target.id==="ara"){durum.arama=e.target.value;katalogCiz();}
+ if(e.target.id==="deneyNot")depola();
+ if(e.target.dataset&&e.target.dataset.ozOzellik)el("ozD-"+e.target.dataset.ozOzellik).textContent=e.target.value;
+ if(e.target.id==="ozPop")el("ozPopDeger").textContent=e.target.value;
+});
+let perdeZoom=1;
+document.addEventListener("click",e=>{
+ const z=e.target.closest("[data-zoom]");if(!z)return;
+ perdeZoom=Math.max(.7,Math.min(1.8,Math.round((perdeZoom+.1*Number(z.dataset.zoom))*10)/10));
+ document.body.style.zoom=perdeZoom;
+ document.querySelector(".zoomPct").textContent="%"+Math.round(perdeZoom*100);
+});
+yukle();ozelFormHazirla();hazirCiz();hepsiniCiz();
+</script>
+</body>
+</html>
