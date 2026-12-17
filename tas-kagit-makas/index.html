@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Taş Kâğıt Makas Masası</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f3e8;--paper2:#fffdf6;--ink:#2b2118;--ink2:#4a3f33;--rule:#b9b09b;--rule-soft:#d9cdb2;--accent:#ead9b5;--tik:#b5372c;--duz:#2e7d52;--vurgu:#a5732a;--soluk:#6b6154;--koyu:#241a10}
+body{margin:0;color:var(--ink);font:17px/1.5 Georgia,serif;background:radial-gradient(1100px 520px at 78% -10%,#fbf6e7 0%,transparent 58%),linear-gradient(#f7f3e8,#eee4cf)}
+main{max-width:1680px;margin:auto;padding:16px clamp(12px,2.4vw,34px) 46px}
+header.ust{border-bottom:3px double var(--ink);padding-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.tag,button,select,input,output,.kucuk-etiket,.sayac,.skor b,.durum{font-family:"Trebuchet MS",sans-serif}
+.tag{display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.13em;color:var(--tik);font-size:.73rem;font-weight:700}
+.tag::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--tik);box-shadow:0 0 0 3px rgba(181,55,44,.14)}
+h1{font:normal clamp(42px,6vw,78px)/1 Georgia,serif;letter-spacing:-.06em;margin:12px 0 4px}
+h2,h3,p{margin-top:0}h2{font-size:1.16rem;margin-bottom:8px}h3{font-size:1rem;margin-bottom:3px}p{margin-bottom:9px}
+.ozet{max-width:850px;font-size:1.03rem;color:var(--ink2)}
+.navlar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.navlar a{font:700 .87rem/1.4 "Trebuchet MS",sans-serif;border:1.5px solid var(--ink);border-radius:999px;padding:8px 15px;text-decoration:none;color:var(--ink);background:linear-gradient(#fffdf6,#f1e8d2);box-shadow:0 1px 0 rgba(43,33,24,.08)}
+.navlar a:hover{background:var(--accent)}
+button{border:1px solid var(--ink);border-radius:9px;background:linear-gradient(#fffdf6,#f1e8d2);color:inherit;padding:8px 11px;cursor:pointer;box-shadow:0 1px 0 rgba(43,33,24,.12);font-weight:700;font-size:.84rem;transition:transform .15s,background .15s,box-shadow .15s}
+button:hover:not(:disabled){background:var(--accent);transform:translateY(-1px);box-shadow:0 3px 0 rgba(43,33,24,.13)}
+button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+button.ana{background:linear-gradient(180deg,#41352a,#241a10);color:#fbf6e7;border-color:#241a10}
+button.ana:hover:not(:disabled){background:linear-gradient(180deg,#524334,#31251a)}
+button.acik{background:#fffdf6}
+button.tehlike{border-color:var(--tik);color:var(--tik)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+select,input{font:600 .88rem "Trebuchet MS",sans-serif;border:1px solid var(--rule);border-radius:8px;background:#fffdf6;color:var(--ink);padding:7px 8px}
+input[type=range]{padding:0;accent-color:var(--vurgu)}input[type=checkbox]{width:17px;height:17px;accent-color:var(--vurgu)}
+label{font:700 .83rem "Trebuchet MS",sans-serif;color:var(--ink2)}
+.durum{border-left:4px solid var(--vurgu);background:linear-gradient(90deg,#fbf2dd,#fffdf6);border-radius:8px;padding:8px 10px;font-weight:700;font-size:.86rem;min-height:1.4em}
+.durum.iyi{border-left-color:var(--duz);color:var(--duz)}
+.durum.kotu{border-left-color:var(--tik);color:var(--tik)}
+.duzen{display:grid;grid-template-columns:minmax(330px,.95fr) minmax(370px,1.05fr) minmax(340px,.95fr);gap:14px;margin-top:16px;align-items:start}
+.kart{border:1px solid var(--rule-soft);border-top:4px solid var(--ink);background:linear-gradient(160deg,rgba(255,253,246,.97),rgba(248,241,226,.94));border-radius:14px;padding:14px 15px;margin-bottom:14px;box-shadow:0 1px 0 rgba(43,33,24,.06),0 14px 28px -20px rgba(43,33,24,.34)}
+.kart.sade{border-top-width:1px}
+.satir{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.satir>b{font-family:"Trebuchet MS",sans-serif}.satir .bosluk{flex:1}
+.mini{font-size:.79rem;color:var(--soluk);margin:3px 0}.kucuk-etiket{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.sahne{position:relative;width:100%;aspect-ratio:4/3;border:1px solid var(--ink);border-radius:13px;overflow:hidden;background:linear-gradient(145deg,#201a15,#3a3129);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);margin:10px 0}
+.sahne video,.sahne canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sahne video.ayna{transform:scaleX(-1)}
+.sahne canvas{z-index:2;pointer-events:none}
+.sahne .perde{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;color:#f7f3e8;background:radial-gradient(circle at 50% 40%,rgba(255,253,246,.12),rgba(20,15,11,.6));z-index:3;font-family:"Trebuchet MS",sans-serif;font-weight:700}
+.sahne .perde small{display:block;font-weight:500;max-width:34ch;margin-top:5px;color:#ddd2bd}
+.sahne.sim{background:linear-gradient(145deg,#efe4c9,#fff8e8)}
+.sahne.sim .perde{color:var(--ink);background:transparent}
+.ayarlar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}.ayarlar select{min-width:190px;max-width:100%}
+.gizli{display:none!important}
+.gizlilik{border:1px dashed var(--rule);border-radius:9px;background:#fbf6e9;padding:8px 10px;font-size:.81rem;color:var(--ink2)}
+.canli-tahmin{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:8px 0}
+.tahmin-rozet{width:86px;height:86px;border-radius:18px;border:2px solid var(--ink);display:grid;place-items:center;background:linear-gradient(#fffdf6,#ead9b5);box-shadow:inset 0 1px 0 #fff;text-align:center}
+.tahmin-rozet b{display:block;font:800 2rem/1 "Trebuchet MS",sans-serif}.tahmin-rozet span{font:700 .65rem/1.2 "Trebuchet MS",sans-serif;text-transform:uppercase;color:var(--soluk)}
+.guvenler{display:grid;gap:7px}.guven-satir{display:grid;grid-template-columns:58px 1fr 45px;align-items:center;gap:7px;font:700 .78rem "Trebuchet MS",sans-serif}.bar{height:10px;border-radius:999px;background:#e9dfc8;overflow:hidden;box-shadow:inset 0 1px 2px rgba(43,33,24,.14)}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vurgu),#241a10);border-radius:999px;transition:width .18s}.guven-satir output{text-align:right;color:var(--soluk);font-variant-numeric:tabular-nums}
+.ayar{display:grid;grid-template-columns:128px 1fr 48px;gap:8px;align-items:center;margin:7px 0;font-size:.83rem}.ayar output{text-align:right;color:var(--soluk);font-variant-numeric:tabular-nums;font-family:"Trebuchet MS",sans-serif;font-size:.76rem}
+.hareketler{display:grid;gap:11px}.hareket{border:1px solid var(--rule-soft);border-radius:12px;padding:11px;background:rgba(255,253,246,.7)}
+.hareket .ust{display:flex;align-items:center;gap:10px;margin-bottom:8px}.isaret{width:42px;height:42px;border-radius:12px;border:2px solid var(--ink);display:grid;place-items:center;background:linear-gradient(#fffdf6,#ead9b5);font:800 1.25rem "Trebuchet MS",sans-serif;flex:none}.sayac{margin-left:auto;text-align:center;border:1px solid var(--rule);border-radius:10px;background:#fffdf6;padding:5px 8px;min-width:58px}.sayac b{display:block;font-size:1.1rem}.sayac span{font-size:.62rem;text-transform:uppercase;color:var(--soluk)}
+.ornekler{display:flex;gap:5px;flex-wrap:wrap;min-height:55px;border:1px dashed var(--rule);border-radius:9px;padding:5px;background:#fbf6e9;margin:8px 0}.ornekler canvas{width:52px;height:52px;border:1px solid var(--rule);border-radius:7px;background:#fffdf6}.ornekler .bos{display:grid;place-items:center;color:var(--soluk);font-size:.73rem;width:100%;min-height:48px;text-align:center}.ornekler .fazla{display:grid;place-items:center;width:52px;height:52px;border:1px dashed var(--rule);border-radius:7px;color:var(--soluk);font:700 .78rem "Trebuchet MS",sans-serif}
+.hareket .dugmeler{display:grid;grid-template-columns:1fr auto auto;gap:6px}.hazir-notu{font:700 .78rem "Trebuchet MS",sans-serif;color:var(--duz);margin-top:6px;min-height:1.1em}
+.sim-panel{border:1px dashed var(--vurgu);border-radius:10px;background:#fbf2dd;padding:10px;margin-top:9px}.sim-secim{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.sim-secim button.aktif{background:var(--ink);color:var(--paper)}
+table{width:100%;border-collapse:collapse;font-size:.84rem}th,td{padding:7px 6px;border-bottom:1px solid var(--rule-soft);text-align:left}th{font:700 .72rem "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soluk)}td{font-variant-numeric:tabular-nums}.test-sonuc{font:800 .9rem "Trebuchet MS",sans-serif}.test-sonuc.iyi{color:var(--duz)}.test-sonuc.orta{color:var(--vurgu)}.test-sonuc.kotu{color:var(--tik)}
+.skorlar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.skor{border:1px solid var(--rule-soft);background:linear-gradient(#fffdf6,#f7efdc);border-radius:10px;padding:9px 5px;text-align:center;box-shadow:inset 0 1px 0 #fff}.skor b{display:block;font-size:1.6rem;line-height:1}.skor span{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--soluk)}
+.arena{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;margin:10px 0}.hamle{border:2px solid var(--ink);border-radius:14px;min-height:108px;background:linear-gradient(#fffdf6,#ead9b5);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9px}.hamle span{font:700 .68rem "Trebuchet MS",sans-serif;text-transform:uppercase;color:var(--soluk);letter-spacing:.08em}.hamle b{font:800 1.45rem/1.15 "Trebuchet MS",sans-serif}.hamle small{font:700 .69rem "Trebuchet MS",sans-serif;color:var(--soluk)}.hamle.bilinmiyor{background:repeating-linear-gradient(45deg,#fffdf6 0 8px,#f0e5cc 8px 16px)}.vs{font:800 .82rem "Trebuchet MS",sans-serif;color:var(--tik)}
+.geri-sayim{min-height:66px;border:1px solid var(--rule-soft);border-radius:12px;background:#fffdf6;display:grid;place-items:center;text-align:center;font:800 clamp(1.4rem,3vw,2.4rem)/1 "Trebuchet MS",sans-serif;margin:8px 0;color:var(--koyu)}
+.oyun-kontrol{display:grid;grid-template-columns:1fr auto;gap:7px;margin:8px 0}.oyun-kontrol .ana{padding:12px;font-size:.95rem}.secenek{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--soluk)}
+.gecmis{max-height:180px;overflow:auto;border:1px solid var(--rule-soft);border-radius:9px;background:#fffdf6}.gecmis table{font-size:.76rem}.gecmis th,.gecmis td{padding:5px 6px}.gecmis .kazanan{font-weight:800;color:var(--duz)}.gecmis .kaybeden{font-weight:800;color:var(--tik)}.gecmis .berabere{font-weight:800;color:var(--vurgu)}
+details{border:1px dashed var(--rule);border-radius:9px;background:#fbf6e9;padding:8px 10px;margin-top:9px}summary{cursor:pointer;font:700 .84rem "Trebuchet MS",sans-serif}summary:hover{color:var(--vurgu)}
+.rehber ol{padding-left:21px;margin:8px 0}.rehber li{margin:7px 0;font-size:.86rem}.akis{display:grid;gap:5px;margin:8px 0}.akis div{border:1px solid var(--rule-soft);border-radius:8px;padding:6px 8px;background:#fffdf6;font:700 .78rem "Trebuchet MS",sans-serif}
+@keyframes kartGiris{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}main{animation:kartGiris .2s ease-out}.kart{animation:kartGiris .28s ease-out both}.kart:nth-child(2){animation-delay:.04s}.kart:nth-child(3){animation-delay:.08s}
+@media(max-width:1280px){.duzen{grid-template-columns:1fr 1fr}.sag{grid-column:1/-1}}
+@media(max-width:820px){main{padding:12px 10px 34px}header.ust{grid-template-columns:1fr}.navlar{justify-content:flex-start}.duzen{grid-template-columns:1fr}h1{font-size:clamp(38px,12vw,54px)}.ayarlar{grid-template-columns:1fr}.canli-tahmin{grid-template-columns:1fr}.tahmin-rozet{width:100%;height:70px}.arena{grid-template-columns:1fr}.vs{text-align:center}.oyun-kontrol{grid-template-columns:1fr}.hareket .dugmeler{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="ust">
+ <div>
+  <span class="tag">Bilgisayarlı görü · el takibi</span>
+  <h1>Taş Kâğıt Makas Masası.</h1>
+  <p class="ozet">Kamerayı aç, elindeki 21 noktayı izle, taş-kâğıt-makas örneklerini topla ve kendi eğittiğin modele karşı oyna. Görüntü kaydedilmez; hesaplama bu cihazda yapılır.</p>
+ </div>
+ <nav class="navlar" aria-label="Gezinme"><a href="../index.html">← Atölyeler</a><a href="#rehber">Atölye rehberi</a><a href="KILAVUZ.md">Eğitmen kılavuzu</a></nav>
+</header>
+
+<div class="duzen">
+ <section class="sol" aria-label="Kamera ve canlı takip">
+  <section class="kart" id="kurulumKarti">
+   <div class="satir"><span class="tag">1 · Kamera</span><span class="bosluk"></span><span class="kucuk-etiket" id="modelKisa">model hazırlanıyor</span></div>
+   <h2>Önce elini göster</h2>
+   <p class="mini">Dahili webcam, harici USB kamera veya bilgisayara kamera olarak tanıtılmış telefon seçilebilir. Uygulama telefona doğrudan ağ üzerinden bağlanmaz; tarayıcının gördüğü video kaynaklarını kullanır.</p>
+   <p class="durum" id="modelDurum" aria-live="polite">Yapay zekâ modeli cihazda açılıyor…</p>
+   <div class="sahne" id="sahne">
+    <video id="video" class="ayna" autoplay muted playsinline></video>
+    <canvas id="iskelet" width="640" height="480"></canvas>
+    <div class="perde" id="sahnePerde"><div>Kamera kapalı<small>“Kamerayı başlat” de, elini avuç içi kameraya bakacak şekilde göster.</small></div></div>
+   </div>
+   <div class="satir">
+    <button id="kameraBaslat" class="ana" disabled>Kamerayı başlat</button>
+    <button id="kameraKapat" disabled>Kamerayı kapat</button>
+    <button id="simModu" class="acik">Sanal eli aç</button>
+   </div>
+   <div class="ayarlar">
+    <label for="kameraSec">Kamera kaynağı</label>
+    <select id="kameraSec" disabled><option value="">Önce kamerayı başlat</option></select>
+    <label for="aynaSec">Aynalı görüntü</label>
+    <input id="aynaSec" type="checkbox" checked>
+   </div>
+   <p class="durum" id="kameraDurum" aria-live="polite">Kamera henüz açılmadı.</p>
+   <div class="sim-panel gizli" id="simPanel">
+    <div class="satir"><b>Sanal el</b><span class="mini">kamera yoksa öğretici yedek mod</span></div>
+    <div class="sim-secim" role="group" aria-label="Sanal el hareketi">
+     <button type="button" data-sim="tas" class="aktif">Taş</button><button type="button" data-sim="kagit">Kâğıt</button><button type="button" data-sim="makas">Makas</button>
+    </div>
+    <div class="ayar"><span>Doğal değişim</span><input id="simGurultu" type="range" min="0" max="30" value="14"><output id="simGurultuO">%14</output></div>
+    <div class="satir"><button id="hazirVeri" type="button">6 örneği otomatik yükle</button><button id="simKapat" type="button">Sanal eli kapat</button></div>
+   </div>
+   <div class="gizlilik"><b>Gizlilik:</b> kamera görüntüsü kaydedilmez ve internete gönderilmez. Model yalnızca el noktalarının sayısal koordinatlarını kullanır. “Kamerayı kapat” dediğinde video akışı durdurulur.</div>
+  </section>
+
+  <section class="kart sade" id="canliKarti">
+   <span class="tag">2 · Modelin aklı</span>
+   <h2>Şu anda ne görüyor?</h2>
+   <div class="canli-tahmin">
+    <div class="tahmin-rozet" id="tahminRozet"><div><b>?</b><span>bekleniyor</span></div></div>
+    <div class="guvenler">
+     <div class="guven-satir"><span>Taş</span><div class="bar"><i id="barTas"></i></div><output id="outTas">%0</output></div>
+     <div class="guven-satir"><span>Kâğıt</span><div class="bar"><i id="barKagit"></i></div><output id="outKagit">%0</output></div>
+     <div class="guven-satir"><span>Makas</span><div class="bar"><i id="barMakas"></i></div><output id="outMakas">%0</output></div>
+    </div>
+   </div>
+   <div class="ayar"><span>Karar eşiği</span><input id="esik" type="range" min="30" max="90" value="55"><output id="esikO">%55</output></div>
+   <p class="durum" id="canliDurum" aria-live="polite">Önce her hareketten örnek topla.</p>
+   <details><summary>Bu güven yüzdeleri ne anlama geliyor?</summary><p class="mini">Sistem yeni el pozunu her hareket için topladığın örneklerin merkeziyle karşılaştırır. Çubuklar hangi harekete daha yakın olduğunu gösterir. Eşik düşükse sistem daha cesur, yüksekse daha temkinli davranır. Bu kesin bir olasılık ölçümü değil, basit benzerlik skorudur.</p></details>
+  </section>
+ </section>
+
+ <section class="orta" aria-label="Veri toplama ve test">
+  <section class="kart" id="egitimKarti">
+   <div class="satir"><span class="tag">3 · Veri toplama</span><span class="bosluk"></span><span class="kucuk-etiket">her hareketten en az 3 örnek</span></div>
+   <h2>Yapay zekâya hareketleri sen öğret</h2>
+   <p class="mini">Hareketi kameraya gösterirken “Örnek al”a bas. Her hareket için 6–8 örnek iyi bir başlangıçtır. Elini biraz yaklaştırıp uzaklaştır ve hafifçe döndür; bütün örnekler birbirinin aynısı olmasın.</p>
+   <div class="hareketler">
+    <article class="hareket" data-hareket="tas">
+     <div class="ust"><div class="isaret">T</div><div><h3>Taş</h3><p class="mini">Kapalı yumruk</p></div><div class="sayac"><b id="sayacTas">0</b><span>örnek</span></div></div>
+     <div class="ornekler" id="orneklerTas"><div class="bos">Henüz örnek yok</div></div>
+     <div class="dugmeler"><button type="button" class="ana" data-ornek="tas">Örnek al</button><button type="button" data-geri="tas">Geri al</button><button type="button" class="tehlike" data-temizle="tas">Temizle</button></div>
+     <div class="hazir-notu" id="notTas"></div>
+    </article>
+    <article class="hareket" data-hareket="kagit">
+     <div class="ust"><div class="isaret">K</div><div><h3>Kâğıt</h3><p class="mini">Açık avuç</p></div><div class="sayac"><b id="sayacKagit">0</b><span>örnek</span></div></div>
+     <div class="ornekler" id="orneklerKagit"><div class="bos">Henüz örnek yok</div></div>
+     <div class="dugmeler"><button type="button" class="ana" data-ornek="kagit">Örnek al</button><button type="button" data-geri="kagit">Geri al</button><button type="button" class="tehlike" data-temizle="kagit">Temizle</button></div>
+     <div class="hazir-notu" id="notKagit"></div>
+    </article>
+    <article class="hareket" data-hareket="makas">
+     <div class="ust"><div class="isaret">M</div><div><h3>Makas</h3><p class="mini">İki parmak açık</p></div><div class="sayac"><b id="sayacMakas">0</b><span>örnek</span></div></div>
+     <div class="ornekler" id="orneklerMakas"><div class="bos">Henüz örnek yok</div></div>
+     <div class="dugmeler"><button type="button" class="ana" data-ornek="makas">Örnek al</button><button type="button" data-geri="makas">Geri al</button><button type="button" class="tehlike" data-temizle="makas">Temizle</button></div>
+     <div class="hazir-notu" id="notMakas"></div>
+    </article>
+   </div>
+   <p class="durum" id="egitimDurum" aria-live="polite">Model hazır değil: üç hareketten de örnek gerekli.</p>
+  </section>
+
+  <section class="kart sade" id="testKarti">
+   <span class="tag">4 · Veri doktoru</span>
+   <h2>Modelini ölç ve iyileştir</h2>
+   <p class="mini">Bir hareketi seç, kameraya göster ve 10 karelik kısa ölçümü başlat. Bu laboratuvar ölçümü değildir; sınıfta modelin zayıf noktasını hızlıca bulmak içindir.</p>
+   <div class="satir">
+    <select id="testHareket"><option value="tas">Taş</option><option value="kagit">Kâğıt</option><option value="makas">Makas</option></select>
+    <button id="testBaslat" class="ana" disabled>10 kareyi ölç</button>
+    <span class="mini" id="testIlerle"></span>
+   </div>
+   <table aria-label="Hareket test sonuçları">
+    <thead><tr><th>Hareket</th><th>Doğru</th><th>Karışma</th><th>Ortalama güven</th><th>Veri</th></tr></thead>
+    <tbody id="testTablo"><tr><td colspan="5">Henüz ölçüm yapılmadı.</td></tr></tbody>
+   </table>
+   <details><summary>Yanlış tahmin olursa ne yapmalısın?</summary><p class="mini">Önce kameranın elini tam gördüğünden emin ol. Sonra yanlış tanınan pozu doğru etiketle yeniden örnek olarak ekle. Örneklerden biri açıkça hatalıysa “Geri al” veya “Temizle” ile ayıklayabilirsin. Daha fazla veri her zaman çözüm değildir; daha iyi ve çeşitli veri çoğu zaman daha önemlidir.</p></details>
+  </section>
+ </section>
+
+ <section class="sag" aria-label="Oyun ve rehber">
+  <section class="kart" id="oyunKarti">
+   <div class="satir"><span class="tag">5 · Maç</span><span class="bosluk"></span><span class="kucuk-etiket">önce eğit, sonra oyna</span></div>
+   <h2>Kendi modeline karşı oyna</h2>
+   <div class="skorlar" aria-live="polite">
+    <div class="skor"><b id="skorOyuncu">0</b><span>sen</span></div>
+    <div class="skor"><b id="skorBerabere">0</b><span>berabere</span></div>
+    <div class="skor"><b id="skorMakine">0</b><span>makine</span></div>
+   </div>
+   <div class="arena">
+    <div class="hamle bilinmiyor" id="oyuncuKart"><span>senin hareketin</span><b id="oyuncuHamle">?</b><small id="oyuncuGuven">gizli</small></div>
+    <div class="vs">karşı</div>
+    <div class="hamle bilinmiyor" id="makineKart"><span>makinenin seçimi</span><b id="makineHamle">?</b><small>mühürlü</small></div>
+   </div>
+   <div class="geri-sayim" id="geriSayim" aria-live="polite">Hazır mısın?</div>
+   <div class="oyun-kontrol">
+    <button id="elBaslat" class="ana" disabled>Yeni el başlat</button>
+    <button id="macSifirla" type="button">Maçı sıfırla</button>
+   </div>
+   <label class="secenek"><input id="adaptif" type="checkbox"> Strateji avcısı: makine sık oynadığın harekete göre karşılık versin</label>
+   <p class="durum" id="oyunDurum" aria-live="polite">Maç için önce üç hareketi de öğretmelisin.</p>
+   <div class="gecmis"><table><thead><tr><th>El</th><th>Sen</th><th>Makine</th><th>Sonuç</th><th>Güven</th></tr></thead><tbody id="gecmisTablo"><tr><td colspan="5">Henüz el oynanmadı.</td></tr></tbody></table></div>
+   <details><summary>Adil mi?</summary><p class="mini">Makinenin hareketi geri sayım başlamadan seçilir ve gizlenir. Senin el hareketin yalnızca geri sayım bitince okunur. Strateji avcısı açıkken makine önceki tercihlerinin sıklığına bakar; yine de senin o anda ne göstereceğini bilemez.</p></details>
+  </section>
+
+  <section class="kart sade rehber" id="rehber">
+   <span class="tag">90 dakikalık atölye</span>
+   <h2>Rehber ve görevler</h2>
+   <div class="akis">
+    <div>0–8 dk · Makineye meydan oku</div>
+    <div>8–18 dk · Bilgisayar eli nasıl görür?</div>
+    <div>18–30 dk · El iskeletini keşfet</div>
+    <div>30–50 dk · Kendi verini topla</div>
+    <div>50–62 dk · Test et ve veri doktorluğu yap</div>
+    <div>62–80 dk · Maç ve strateji avcısı</div>
+    <div>80–90 dk · Modeli kandırma ve gizlilik tartışması</div>
+   </div>
+   <ol>
+    <li>Her hareketten 6 örnek topla. Örnekleri birbirinin aynısı yapma; doğal küçük farklar olsun.</li>
+    <li>Taş, kâğıt ve makas için ayrı ayrı 10 karelik ölçüm yap. Hangisi en zayıf?</li>
+    <li>Karışan hareket için iki yeni örnek ekle ve ölçümü tekrarla.</li>
+    <li>Karar eşiğini önce %35, sonra %75 yap. Hangi durumda sistem daha çok “emin değilim” diyor?</li>
+    <li>Makas hareketini yarım açarak modeli kandırmaya çalış. Sonuç ne oldu?</li>
+    <li>Strateji avcısını açınca makine seni daha sık yeniyor mu? Bunu nasıl anlarsın?</li>
+   </ol>
+   <details><summary>Nasıl çalışıyor?</summary><p class="mini">Hazır el takip modeli kameradaki elin 21 noktasını bulur. Senin topladığın örnekler ise bu noktaların birbirine göre konumunu kullanır. Basit sınıflandırıcı yeni pozu taş, kâğıt ve makas örneklerinin merkezleriyle karşılaştırır. Yani ilk model eli bulur, ikinci küçük model senin verinle hareketi tahmin eder.</p></details>
+   <details><summary>Kamera ve telefon notu</summary><p class="mini">Telefon kamerası, bilgisayara webcam gibi tanıtıldığında kamera listesinde görünebilir. Bu tanıtım işletim sistemi veya ayrı bir webcam uygulamasıyla yapılır. Bu sayfa telefona doğrudan bağlanmaz; yalnızca tarayıcının erişebildiği video kaynaklarını listeler.</p></details>
+  </section>
+ </section>
+</div>
+</main>
+<script defer src="rps.js"></script>
+</body>
+</html>
