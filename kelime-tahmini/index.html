@@ -119,6 +119,8 @@ button,.kart,.basamak,.uretim{transition:background .16s ease,color .16s ease,bo
 button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 2px 0 rgba(43,33,24,.1)}
 button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
 section{animation:sayfaGiris .28s ease-out both}
+.kartBaslik{display:block;font:700 .85rem "Trebuchet MS",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b6154;margin-bottom:8px}
+.kart textarea{margin-top:2px}
 @media(max-width:600px){
  main{padding:12px 10px 36px}
  header{align-items:flex-start;gap:8px}
@@ -235,6 +237,22 @@ section{animation:sayfaGiris .28s ease-out both}
   <div class="sinavBtns"><button id="modelGosterBtn" class="ana" disabled>Modelin seçimini göster</button><button id="sonrakiSoruBtn" disabled>Sonraki soru →</button></div>
  </div>
  <div class="sonucKutu" id="yarisSonuc" hidden aria-live="polite"></div>
+</section>
+
+<section id="perde6">
+ <h2>6. Model kartı — bu modele ne kadar güvenilir?</h2>
+ <p class="dip">Deneylerin sonunda modeli bir ürün etiketi gibi tanımla. Kart modelin nasıl çalıştığını değil; ne ile eğitildiğini, neyi iyi yaptığını, ne zaman güvenilmez olduğunu ve hangi yanlılıkları taşıyabileceğini özetler.</p>
+ <p class="durum" id="kartOzet" aria-live="polite"></p>
+ <div class="ikili">
+  <div class="kart"><label class="kartBaslik" for="kartVeri">1. Ne ile eğitildi?</label><textarea id="kartVeri" placeholder="Örn: Masallar rafıyla ve sınıfın eklediği cümlelerle eğitildi…"></textarea></div>
+  <div class="kart"><label class="kartBaslik" for="kartIyi">2. Neyi iyi yapıyor?</label><textarea id="kartIyi" placeholder="Örn: Kitaplıkta sık geçen kalıpları sürdürüyor…"></textarea></div>
+  <div class="kart"><label class="kartBaslik" for="kartGuvenilmez">3. Ne zaman güvenilmez?</label><textarea id="kartGuvenilmez" placeholder="Örn: Eğitimde görmediği konularda ya da uzun bağlam gerektiğinde…"></textarea></div>
+  <div class="kart"><label class="kartBaslik" for="kartYanlilik">4. Hangi yanlılıkları taşıyabilir?</label><textarea id="kartYanlilik" placeholder="Örn: Veride sık tekrarlanan sözleri daha doğru sanabilir…"></textarea></div>
+ </div>
+ <div class="ustBtns"><button id="kartOrnekBtn">Boş alanlar için örnek doldur</button><button id="kartKopyala" disabled>Kartı kopyala</button><button id="kartTemizle" disabled>Kartı temizle</button></div>
+ <details><summary>Model kartı nedir?</summary>
+  <p>Gerçek yapay zekâ sistemlerinde de benzer kartlar kullanılır: modelin eğitim verisi, güçlü yönleri, sınırları ve riskleri açıkça yazılır. Ayarları değiştirirsen kartı yeni modele göre gözden geçir — çünkü artık karşındaki model aynı model değildir.</p>
+ </details>
 </section>
 
 <section>
@@ -694,6 +712,17 @@ const yaris={aktif:false,acik:false,i:0,sen:0,mdl:0,secim:null,tema:"masal"};
 let model=null,sayacKelime="bir",animNo=0,animHizli=false,kosuNo=0,uyariZaman=0;
 const kayitlar=[];
 
+async function panoyaYaz(metin){
+ let ok=false;
+ try{await navigator.clipboard.writeText(metin);ok=true;}catch{}
+ if(!ok){
+  const t=document.createElement("textarea");t.value=metin;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.focus();t.select();
+  try{ok=document.execCommand("copy");}catch{}
+  t.remove();
+ }
+ return ok;
+}
+
 function kelimeler(m){return m.toLocaleLowerCase("tr").replace(/[’‘`]/g,"'").replace(/[^a-zçğıöşüâîû0-9'\s]/g," ").split(/\s+/).map(w=>w.replace(/^'+|'+$/g,"")).filter(Boolean);}
 function sonCumle(m){const p=m.split(/[.!?…]/);return kelimeler(p[p.length-1]);}
 const esitSec=(arr,n)=>Array.from({length:n},(_,k)=>arr[Math.floor(k*arr.length/n)]);
@@ -789,7 +818,7 @@ function yeniden(){
  ayarCiz();
  const kendiSay=[...durum.kendi.values()].reduce((s,v)=>s+v,0);
  el("kitapDurum").innerHTML=`Model <b>${model.cumleSay} cümle</b> okudu${kendiSay?` (${kendiSay} tanesi senin)`:""}: ${model.kelimeSay} kelime, <b>${model.sozluk.size} farklı kelime</b>. <b>${durum.n===2?"Bigram":"Trigram"}</b>: sıradaki kelimeyi tahmin ederken önceki <b>${durum.n-1} kelimeye</b> bakıyor.`;
- klavyeCiz();sayacCiz();
+ klavyeCiz();sayacCiz();kartOzetCiz();
  if(yaris.aktif)yarisIptal("Model değişti — yarış durduruldu. Yeni modelle yeniden başlatabilirsin.");
 }
 
@@ -979,15 +1008,56 @@ el("defterKopyala").onclick=async e=>{
  const baslik=[...document.querySelectorAll(".defter thead th")].map(x=>x.textContent.trim()).join("\t");
  const satirlar=[...el("defter").rows].map(tr=>[...tr.cells].map(td=>td.innerText.trim()).join("\t"));
  const metin=[baslik,...satirlar].join("\n");
- let ok=false;
- try{await navigator.clipboard.writeText(metin);ok=true;}catch{}
- if(!ok){
-  const t=document.createElement("textarea");t.value=metin;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.focus();t.select();
-  try{ok=document.execCommand("copy");}catch{}
-  t.remove();
- }
+ const ok=await panoyaYaz(metin);
  btn.textContent=ok?"Kopyalandı ✓":"Kopyalanamadı";
  setTimeout(()=>{btn.textContent=eski;},1600);
+};
+
+const kartAlanlar=["kartVeri","kartIyi","kartGuvenilmez","kartYanlilik"];
+function kartDoluMu(){return kartAlanlar.some(id=>el(id).value.trim());}
+function kartRafMetni(){return SIRA.filter(t=>durum.temalar.has(t)).map(t=>T[t].ad).join(" + ")||"yalnızca senin cümlelerin";}
+function kartOzetMetni(){
+ const kendiSay=[...durum.kendi.values()].reduce((s,v)=>s+v,0);
+ return `${kartRafMetni()} · %${durum.oran} veri · ${durum.n===2?"Bigram":"Trigram"} · ${model.cumleSay} cümle · ${model.kelimeSay} kelime · ${model.sozluk.size} farklı kelime${kendiSay?` · ${kendiSay} öğrenci cümlesi`:""}`;
+}
+function kartOzetCiz(){
+ el("kartOzet").innerHTML=`<b>Şu anki model:</b> ${escHTML(kartOzetMetni())}. Bu özet ayarlar değişince yenilenir; karttaki cevapları da yeni modele göre gözden geçir.`;
+}
+function kartKontrol(){
+ const dolu=kartDoluMu();
+ el("kartKopyala").disabled=!dolu;el("kartTemizle").disabled=!dolu;
+}
+function kartOrnekleri(){
+ const kendiSay=[...durum.kendi.values()].reduce((s,v)=>s+v,0);
+ return{
+  kartVeri:`Model şu metinlerle eğitildi: ${kartRafMetni()}. Veri miktarı %${durum.oran}; toplam ${model.cumleSay} cümle okudu${kendiSay?`, bunların ${kendiSay} tanesini sınıf ekledi`:""}.`,
+  kartIyi:"Eğitim verisinde sık geçen kelime dizilerini ve kalıp cümleleri sürdürmede başarılı.",
+  kartGuvenilmez:"Eğitimde görmediği konularda, cevabı geride kalan kelimelere bağlı cümlelerde ve hiç görmediği kelimelerde güvenilmez.",
+  kartYanlilik:"Veride sık tekrarlanan sözleri daha doğru sanabilir; kasıtlı olarak tekrarlanan cümlelerle yönlendirilebilir."
+ };
+}
+el("kartOrnekBtn").onclick=e=>{
+ const btn=e.currentTarget,eski=btn.textContent,o=kartOrnekleri();let d=0;
+ kartAlanlar.forEach(id=>{const g=el(id);if(!g.value.trim()){g.value=o[id];d++;}});
+ kartKontrol();btn.textContent=d?`${d} alan dolduruldu ✓`:"Boş alan yok";
+ setTimeout(()=>{btn.textContent=eski;},1600);
+};
+kartAlanlar.forEach(id=>el(id).addEventListener("input",kartKontrol));
+el("kartKopyala").onclick=async e=>{
+ const btn=e.currentTarget,eski=btn.textContent;
+ const metin=["MODEL KARTI","Şu anki model: "+kartOzetMetni(),"",
+  "1. Ne ile eğitildi?",el("kartVeri").value.trim()||"—","",
+  "2. Neyi iyi yapıyor?",el("kartIyi").value.trim()||"—","",
+  "3. Ne zaman güvenilmez?",el("kartGuvenilmez").value.trim()||"—","",
+  "4. Hangi yanlılıkları taşıyabilir?",el("kartYanlilik").value.trim()||"—"].join("\n");
+ const ok=await panoyaYaz(metin);
+ btn.textContent=ok?"Kopyalandı ✓":"Kopyalanamadı";
+ setTimeout(()=>{btn.textContent=eski;},1600);
+};
+el("kartTemizle").onclick=()=>{
+ if(!kartDoluMu())return;
+ if(!confirm("Model kartındaki tüm cevaplar silinsin mi?"))return;
+ kartAlanlar.forEach(id=>{el(id).value="";});kartKontrol();
 };
 
 document.addEventListener("click",e=>{
@@ -1020,7 +1090,7 @@ document.addEventListener("click",e=>{
  document.body.style.zoom=perdeZoom;
  document.querySelector(".zoomPct").textContent="%"+Math.round(perdeZoom*100);});
 window.addEventListener("beforeunload",e=>{
- if(el("defter").children.length||el("deneyNot").value.trim()){e.preventDefault();e.returnValue="";}
+ if(el("defter").children.length||el("deneyNot").value.trim()||kartDoluMu()){e.preventDefault();e.returnValue="";}
 });
 el("sinavlar").innerHTML=SIRA.map(t=>`<button data-sinav="${t}">${T[t].ad}</button>`).join("");
 el("ornekler").innerHTML=VERI.ornekler.map(o=>`<button data-ornek="${escHTML(o)}">${escHTML(o)}</button>`).join("");

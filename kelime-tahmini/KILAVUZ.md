@@ -12,10 +12,11 @@
 
 ## Süre
 
-Beş deneyin tamamıyla akış yaklaşık **120 dakikadır**; tek bir 90 dakikalık derse sığmaz. İki yol:
+Beş deneyin tamamıyla akış yaklaşık **120 dakikadır**. Üç yol:
 
 - **Blok ders:** 3 ders saati, arada teneffüsle.
 - **İki oturum:** 1. oturum 0–55. dakika (ısınma, sayma, yarış, Deney 1); 2. oturum Deney 2–5 ve kapanış. 2. oturuma 5 dakikalık bir klavye hatırlatmasıyla başlayın. Deney defteri sayfa yenilenince silinir; defterde satır ya da not varken tarayıcı sayfadan çıkmadan önce uyarı verir. Yine de 1. oturumun satırlarını kâğıda ya da tahtaya yazdırın ya da "Defteri kopyala" ile saklayın.
+- **Yoğunlaştırılmış 90 dakika:** Hızlı ilerleyen sınıflarda Deney 1, 2 ve 5 seçilip kapanış model kartıyla yapılır. Aşağıdaki "90 dakikalık yoğun plan" bölümünü kullanın.
 
 ## Sayfanın yapısı
 
@@ -24,6 +25,7 @@ Beş deneyin tamamıyla akış yaklaşık **120 dakikadır**; tek bir 90 dakikal
 3. **Klavye:** 3 öneri, olasılık çubukları, **geri çekilme merdiveni** ve "model şu kelimeleri hiç görmedi" uyarısı.
 4. **Cümleyi tamamla:** "En olası" ya da "Zar at". Sonuçta döngü (↻) ve **EZBER** rozetleri çıkar.
 5. **Sınav masası:** "Makineyle yarış" (8 soru, 4 seçenek) ve "Modeli sına" (anında ölçüm). Sınav cümleleri kitaplıkta yoktur ve her koşuda aynıdır.
+6. **Model kartı:** güncel modelin raf, veri miktarı, model türü ve kelime sayısını özetler; dört soruluk kart sınıfça doldurulup metin olarak kopyalanabilir.
 
 **Deney defteri** sütunları:
 
@@ -50,6 +52,41 @@ Defterin altındaki grafik her koşunun ilk öneri ve ilk 3 öneri isabetini yan
 | 108–120 | **Kapanış:** Okul günlüğü rafını açın, klavyeye "ali kitabını evde unuttu çünkü" yazın, ardından aynı başlangıcı "Cümleyi tamamla"ya verin. Deftere tek cümle: *"Bu modele ne zaman güvenilmez?"* | Model "sabah alarmı duymadım" der: kitaplıkta "çünkü"den sonra yalnızca "sabah" geçti. Ali'yi hatırlamaz; yalnızca son 1–2 kelimeye bakar. "Bu, ChatGPT gibi mi çalışıyor?" kutusunu açıp n-gram ile büyük dil modeli arasındaki farkı konuşun. |
 
 Her deneyde **yalnızca bir ayar değişir**. Her koşudan önce öğrencilere deftere bir hipotez yazdırın ("skor artar / düşer çünkü…").
+
+## 90 dakikalık yoğun plan — model kartlı kapanış
+
+Bu plan hızlı ilerleyen sınıflar içindir. Beş deneyin tamamını kapsamaz; ana kavramları en iyi taşıyan Deney 1, 2 ve 5'i korur. Deney 3 ve 4 evde keşif ya da ikinci oturum için bırakılabilir.
+
+| Süre | Adım | Eğitmen notu |
+|---|---|---|
+| 0–8 | **Isınma — telefon klavyesi** | Sözlü tahminlerden sonra klavyede yalnızca önerilere tıklayarak tek cümle kurun. Soru: *"Telefon bunu nereden biliyor?"* |
+| 8–20 | **Öğrenme = sayma** | İlk birkaç cümleyi "Saymayı izle" ile gösterin, sonra sayaç tablosunda bir kelimeyi inceleyin. "okulun" örneğiyle merdiveni gösterin. |
+| 20–32 | **İlk koşu — makineyle yarış** | Masallar rafı, %100, bigram. Her soruda önce öğrenci tahmini alın. Sonuç defterin ilk satırı olsun. |
+| 32–46 | **Deney 1 — bigram mı, trigram mı?** | İki koşuyu karşılaştırın: isabet, geri çekilme ve ezber birlikte konuşulsun. |
+| 46–60 | **Deney 2 — veriyi değiştir** | Aynı başlangıcı farklı raflarda denetin. Modelin "kişiliğinin" veriden geldiğini vurgulayın. |
+| 60–72 | **Deney 5 — modeli zehirle** | Sınıfça tek hedef seçin. Eklemeden önce ve sonra klavye önerilerini karşılaştırın. |
+| 72–82 | **Model kartı** | Sayfadaki 6. bölümü açın; öğrenciler dört soruyu sınıfça ya da gruplar hâlinde doldursun. |
+| 82–90 | **Kapanış ve çıkış sorusu** | "Bu, ChatGPT gibi mi çalışıyor?" kutusunu açın. Son soru: *"Bu model bir şeyi doğru söylediğinde gerçekten biliyor mu?"* |
+
+### Model kartı etkinliği
+
+Amaç: Öğrenciler deneylerde gördüklerini gerçek bir yapay zekâ okuryazarlığı çıktısına dönüştürür. Model kartı, modelin "nasıl çalıştığını" değil, **ne ile eğitildiğini, neye güvenilebileceğini ve neye güvenilemeyeceğini** özetler. Sayfadaki bölüm güncel model özetini otomatik gösterir; cevaplar oraya yazılıp "Kartı kopyala" ile saklanabilir. Kâğıda çalışmak isterseniz aynı dört başlığı tahtaya da yazabilirsiniz.
+
+- Tahtaya, büyük bir kâğıda ya da sayfadaki dört alana şu başlıkları yazın:
+  1. **Ne ile eğitildi?**
+  2. **Neyi iyi yapıyor?**
+  3. **Ne zaman güvenilmez?**
+  4. **Hangi yanlılıkları taşıyabilir?**
+- Öğrencilerden her başlık için tek cümle alın. Kalabalık sınıfta dört grup oluşturup her gruba bir başlık verin; 2 dakika hazırlanıp 30'ar saniye sunsunlar.
+- Masallar rafıyla eğitilmiş trigram modeli için beklenen kart şöyle olabilir:
+  - **Ne ile eğitildi?** 80 masal cümlesi ve öğrencilerin eklediği birkaç cümleyle.
+  - **Neyi iyi yapıyor?** Masal kalıplarını ve sık geçen kelime dizilerini sürdürüyor.
+  - **Ne zaman güvenilmez?** Spor, yemek ya da okul diliyle konuşurken; cevap geride kalan bir kelimeye bağlıyken; kitaplıkta hiç görmediği kelimelerde.
+  - **Hangi yanlılıkları taşıyabilir?** Kitaplıkta sık tekrarlanan kahramanları, olayları ve sözleri daha olası sanabilir; kasıtlı eklenen tekrarlarla yönlendirilebilir.
+- Tartışma soruları:
+  - *"Bu kart telefon klavyeniz için yazılsaydı 'Ne ile eğitildi?' bölümüne ne yazardınız?"*
+  - *"Bir modelin eğitim verisini bilmeden ona güvenebilir miyiz?"*
+  - *"Doğru tahmin etmek anlamak demek mi?"*
 
 ## Deney 1 — Bigram mı, trigram mı?
 
